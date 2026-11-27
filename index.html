@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جامعة دمشق | هندسة السيارات والآليات الثقيلة</title>
+    
+    <!-- خط Cairo العربي من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 font-sans transition-colors duration-300 overflow-x-hidden pb-28 min-h-screen flex flex-col">
+
+    <!-- ==================== شريط وضع الأدمن العلوي (يظهر فقط عند التفعيل) ==================== -->
+    <div id="adminBanner" class="hidden sticky top-0 z-50 bg-gradient-to-l from-amber-600 via-amber-500 to-orange-500 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-black">
+                <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>وضع الأدمن مفعل — التعديلات تُحفظ سحابياً بشكل فوري للجميع</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openSubmissionsModal()" class="px-3 py-1.5 rounded-xl bg-navy-950/80 hover:bg-navy-950 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-inbox text-amber-400"></i>
+                    <span>مشاركات الطلاب</span>
+                    <span id="submissionsCountBadge" class="px-1.5 py-0.5 rounded-md bg-amber-500 text-navy-950 text-[10px] font-black">0</span>
+                </button>
+                <button onclick="openChangeCodeModal()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-key"></i>
+                    <span>تغيير الكود</span>
+                </button>
+                <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل خروج</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== شريط التنقل العلوي (Navbar) ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                
+                <!-- الشعار والعنوان -->
+                <a href="#hero" onclick="navigateTo('hero', event)" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-gears text-lg md:text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-sm md:text-base text-slate-900 dark:text-white leading-tight">هندسة السيارات والآليات الثقيلة</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">جامعة دمشق - كلية الهمك</span>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل لسطح المكتب -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="#hero" data-page="hero" onclick="navigateTo('hero', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الرئيسية</a>
+                    <a href="#lectures" data-page="lectures" onclick="navigateTo('lectures', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">المحاضرات</a>
+                    <a href="#labs" data-page="labs" onclick="navigateTo('labs', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">المخابر</a>
+                    <a href="#schedule" data-page="schedule" onclick="navigateTo('schedule', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الدوام</a>
+                    <a href="#groups" data-page="groups" onclick="navigateTo('groups', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الكروبات</a>
+                    <a href="#software" data-page="software" onclick="navigateTo('software', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">البرامج</a>
+                    <a href="#calculator" data-page="calculator" onclick="navigateTo('calculator', event)" class="top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الحاسبة</a>
+                    <a href="#contribute" data-page="contribute" onclick="navigateTo('contribute', event)" class="mr-2 px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20 transition-all">شاركنا</a>
+                </nav>
+
+                <!-- أزرار التحكم (الأدمن + الوضع الليلي + قائمة الموبايل) -->
+                <div class="flex items-center gap-2">
+                    <button id="adminLockBtn" onclick="handleAdminButtonClick()" title="دخول الإدارة (الأدمن)" aria-label="دخول الإدارة" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i id="adminLockIcon" class="fa-solid fa-lock text-base"></i>
+                    </button>
+                    <button id="themeToggleBtn" aria-label="تبديل الوضع الليلي" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+                    </button>
+                    <button id="mobileMenuBtn" aria-label="القائمة" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الموبايل المنسدلة -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#hero" onclick="navigateTo('hero', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">الرئيسية</a>
+            <a href="#lectures" onclick="navigateTo('lectures', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">المحاضرات والمواد</a>
+            <a href="#labs" onclick="navigateTo('labs', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">فيديوهات المخابر (شرح عربي)</a>
+            <a href="#schedule" onclick="navigateTo('schedule', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">برنامج الدوام</a>
+            <a href="#groups" onclick="navigateTo('groups', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">روابط الكروبات والصفحات</a>
+            <a href="#software" onclick="navigateTo('software', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">البرامج الهندسية</a>
+            <a href="#calculator" onclick="navigateTo('calculator', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-slate-800 hover:text-amber-600">حاسبة المعدل التفاعلية</a>
+            <a href="#contribute" onclick="navigateTo('contribute', event)" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold bg-amber-500 text-white text-center mt-2">شاركنا ملفاتك</a>
+        </div>
+    </header>
+
+    <!-- ==================== 1. القسم الرئيسي (Hero Section) ==================== -->
+    <section id="hero" class="page-section flex-1 relative bg-gradient-to-bl from-navy-950 via-navy-900 to-slate-900 text-white pt-12 pb-20 md:pt-16 md:pb-24 overflow-hidden">
+        <!-- خلفية هندسية خفيفة -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-500 blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-sky-500 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- شارة الجامعة -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-amber-400 text-xs md:text-sm font-bold mb-6">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>البوابة الطلابية الشاملة - الهمك</span>
+            </div>
+
+            <!-- العنوان الرسمي -->
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-snug mb-3">
+                جامعة دمشق - كلية الهندسة الميكانيكية والكهربائية
+            </h1>
+            <p class="text-xl sm:text-2xl md:text-3xl font-extrabold text-amber-400 mb-5 flex items-center justify-center gap-3 flex-wrap">
+                <i class="fa-solid fa-truck-monster"></i>
+                <span>قسم هندسة السيارات والآليات الثقيلة</span>
+            </p>
+            <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base mb-9 leading-relaxed">
+                منصتك الموحدة للوصول إلى كافة المحاضرات، الملخصات، الدورات الامتحانية، برامج الدوام، البرامج الهندسية، وكروبات السنوات الدراسية الخمس.
+            </p>
+
+            <!-- شريط البحث السريع عن المواد -->
+            <div class="max-w-2xl mx-auto relative z-30 mb-12">
+                <div class="relative flex items-center">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 text-slate-400 text-lg"></i>
+                    <input 
+                        type="text" 
+                        id="globalSearchInput"
+                        placeholder="ابحث عن أي مادة أو فيديو مخبر (مثلاً: محركات، دينمو، هيدروليك...)" 
+                        class="w-full py-4 pr-12 pl-12 rounded-2xl bg-white dark:bg-navy-800 text-slate-900 dark:text-white placeholder-slate-400 shadow-2xl border-2 border-transparent focus:border-amber-500 focus:outline-none text-sm md:text-base transition-all"
+                    >
+                    <button id="clearSearchBtn" class="hidden absolute left-4 text-slate-400 hover:text-red-500 p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- نتائج البحث الفورية -->
+                <div id="searchResultsDropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white dark:bg-navy-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-80 overflow-y-auto text-right divide-y divide-slate-100 dark:divide-slate-700"></div>
+            </div>
+
+            <!-- بطاقات السنوات الخمس للوصول السريع -->
+            <div class="max-w-5xl mx-auto mb-10">
+                <div class="text-xs sm:text-sm font-bold text-slate-400 mb-3">اختر سنتك الدراسية مباشرة:</div>
+                <div id="heroYearsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <!-- يتم توليدها عبر JS -->
+                </div>
+            </div>
+
+            <!-- بطاقات التنقل السريع -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 max-w-6xl mx-auto">
+                <a href="#labs" onclick="navigateTo('labs', event)" class="col-span-2 lg:col-span-1 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-rose-500/20 to-amber-500/20 hover:from-rose-500/30 hover:to-amber-500/30 border border-amber-400/30 backdrop-blur-sm transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-rose-500/25 text-rose-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-flask-vial text-xl"></i>
+                    </div>
+                    <div class="font-extrabold text-base sm:text-lg text-white">فيديوهات المخابر</div>
+                    <div class="text-xs text-amber-300 mt-1 font-semibold">شروحات عملي بالصوت العربي</div>
+                </a>
+
+                <a href="#schedule" onclick="navigateTo('schedule', event)" class="p-4 sm:p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-sm transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calendar-days text-xl"></i>
+                    </div>
+                    <div class="font-extrabold text-base sm:text-lg text-white">برنامج الدوام</div>
+                    <div class="text-xs text-slate-400 mt-1">النظري والمخابر الأسبوعية</div>
+                </a>
+
+                <a href="#groups" onclick="navigateTo('groups', event)" class="p-4 sm:p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-sm transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-users text-xl"></i>
+                    </div>
+                    <div class="font-extrabold text-base sm:text-lg text-white">كروبات القسم</div>
+                    <div class="text-xs text-slate-400 mt-1">قنوات تلغرام وواتساب</div>
+                </a>
+
+                <a href="#software" onclick="navigateTo('software', event)" class="p-4 sm:p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-sm transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-laptop-code text-xl"></i>
+                    </div>
+                    <div class="font-extrabold text-base sm:text-lg text-white">برامج هندسية</div>
+                    <div class="text-xs text-slate-400 mt-1">SolidWorks, MATLAB...</div>
+                </a>
+
+                <a href="#calculator" onclick="navigateTo('calculator', event)" class="p-4 sm:p-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-sm transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calculator text-xl"></i>
+                    </div>
+                    <div class="font-extrabold text-base sm:text-lg text-white">حاسبة المعدل</div>
+                    <div class="text-xs text-slate-400 mt-1">احسب معدلك الفصلي فوراً</div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. قسم المحاضرات والمواد (السنوات 1 - 5) ==================== -->
+    <section id="lectures" class="page-section hidden flex-1 py-10 md:py-14 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-amber-600 dark:text-amber-400 font-bold text-sm">المكتبة الدراسية</span>
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-1">المحاضرات والمواد الدراسية</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">اختر سنتك والفصل ثم اضغط على المادة لعرض محاضرات الدكتور، الملخصات، الدورات، والعملي.</p>
+            </div>
+            <!-- زر إضافة مادة (للأدمن فقط) -->
+            <button onclick="openSubjectEditorModal()" class="admin-only hidden shrink-0 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة مادة جديدة</span>
+            </button>
+        </div>
+
+        <!-- أزرار اختيار السنة الدراسية -->
+        <div id="yearTabsContainer" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6"></div>
+
+        <!-- مفتاح التبديل بين الفصل الأول والفصل الثاني -->
+        <div class="flex justify-center mb-10">
+            <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-navy-800 border border-slate-300/50 dark:border-slate-700">
+                <button id="sem1Btn" onclick="selectSemester(1)" class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm">
+                    <i class="fa-solid fa-leaf ml-1.5"></i> الفصل الأول
+                </button>
+                <button id="sem2Btn" onclick="selectSemester(2)" class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                    <i class="fa-solid fa-sun ml-1.5"></i> الفصل الثاني
+                </button>
+            </div>
+        </div>
+
+        <!-- شبكة بطاقات المواد -->
+        <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== 2.5. قسم فيديوهات المخابر (شرح عربي) ==================== -->
+    <section id="labs" class="page-section hidden flex-1 py-10 md:py-14 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-rose-600 dark:text-rose-400 font-bold text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-play"></i> مكتبة العملي المرئية
+                </span>
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-1">فيديوهات المخابر (شرح عربي)</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">شروحات مرئية ومبسطة لتجارب وجلسات المخابر بالصوت العربي — اضغط على أي فيديو للمشاهدة المباشرة.</p>
+            </div>
+            <!-- زر إضافة فيديو مخبر (للأدمن فقط) -->
+            <button onclick="openLabEditorModal()" class="admin-only hidden shrink-0 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة فيديو مخبر</span>
+            </button>
+        </div>
+
+        <!-- شريط الفلترة والبحث داخل المخابر -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8">
+            <div id="labsYearTabs" class="flex flex-wrap gap-2"></div>
+            <div class="relative w-full md:w-72 shrink-0">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="labsSearchInput" oninput="handleLabsSearch(this.value)" placeholder="ابحث في فيديوهات المخابر..." class="w-full py-2.5 pr-10 pl-4 rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:border-rose-500 focus:outline-none">
+            </div>
+        </div>
+
+        <!-- شبكة بطاقات فيديوهات المخابر -->
+        <div id="labsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== 3. قسم برنامج الدوام الأسبوعي ==================== -->
+    <section id="schedule" class="page-section hidden flex-1 py-10 md:py-14 bg-slate-100/70 dark:bg-navy-900/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-sky-600 dark:text-sky-400 font-bold text-sm">التنظيم الأسبوعي</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-1">برنامج الدوام الأسبوعي</h2>
+                    <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">مواعيد المحاضرات النظرية والعملي والمخابر لكل سنة دراسية</p>
+                </div>
+                <!-- زر إضافة موعد دوام (للأدمن فقط) -->
+                <button onclick="openScheduleEditorModal()" class="admin-only hidden shrink-0 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة موعد للدوام</span>
+                </button>
+            </div>
+
+            <!-- أزرار اختيار السنة لبرنامج الدوام -->
+            <div id="scheduleYearTabs" class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8"></div>
+
+            <!-- جدول الدوام -->
+            <div class="bg-white dark:bg-navy-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-navy-900 text-white text-sm">
+                                <th class="py-4 px-5 font-bold whitespace-nowrap">اليوم</th>
+                                <th class="py-4 px-5 font-bold whitespace-nowrap">الوقت</th>
+                                <th class="py-4 px-5 font-bold whitespace-nowrap">المادة</th>
+                                <th class="py-4 px-5 font-bold whitespace-nowrap">النوع</th>
+                                <th class="py-4 px-5 font-bold whitespace-nowrap">القاعة / المخبر</th>
+                                <th class="admin-only hidden py-4 px-5 font-bold whitespace-nowrap text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. قسم روابط الكروبات والصفحات ==================== -->
+    <section id="groups" class="page-section hidden flex-1 py-10 md:py-14 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="text-amber-600 dark:text-amber-400 font-bold text-sm">التواصل الطلابي</span>
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-1">روابط قنوات التلغرام وكروبات الواتس</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">انضم إلى قنوات القسم وكروبات سنتك الدراسية لمتابعة الإعلانات والملفات الجديدة أولاً بأول</p>
+            </div>
+            <!-- زر إضافة كروب (للأدمن فقط) -->
+            <button onclick="openGroupEditorModal()" class="admin-only hidden shrink-0 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة كروب / قناة</span>
+            </button>
+        </div>
+
+        <!-- الروابط العامة للقسم -->
+        <div id="generalGroupsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10"></div>
+
+        <!-- روابط السنوات الدراسية الخمس -->
+        <h3 class="text-xl font-extrabold text-slate-800 dark:text-slate-200 mb-5 flex items-center gap-2">
+            <i class="fa-solid fa-users text-amber-500"></i>
+            <span>كروبات السنوات الدراسية</span>
+        </h3>
+        <div id="yearGroupsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== 5. قسم البرامج الهندسية ==================== -->
+    <section id="software" class="page-section hidden flex-1 py-10 md:py-14 bg-slate-100/70 dark:bg-navy-900/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-emerald-600 dark:text-emerald-400 font-bold text-sm">أدوات المهندس</span>
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-1">البرامج الهندسية الأساسية</h2>
+                    <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">أهم برامج التصميم والمحاكاة التي يحتاجها طالب هندسة السيارات والآليات الثقيلة مع كورسات تعلم مجانية</p>
+                </div>
+                <!-- زر إضافة برنامج (للأدمن فقط) -->
+                <button onclick="openSoftwareEditorModal()" class="admin-only hidden shrink-0 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة برنامج جديد</span>
+                </button>
+            </div>
+
+            <div id="softwareGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. قسم حاسبة المعدل التفاعلية ==================== -->
+    <section id="calculator" class="page-section hidden flex-1 py-10 md:py-14 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+            <span class="text-purple-600 dark:text-purple-400 font-bold text-sm">أداة مساعدة</span>
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-2">حاسبة المعدل الفصلي</h2>
+            <p class="text-slate-500 dark:text-slate-400 mt-2">اختر نظام العلامات لكل مادة (30/70 أو 20/80 أو 100 نظري) وأدخل علاماتك لحساب المجموع والنجاح والمعدل تلقائياً</p>
+        </div>
+
+        <div class="bg-white dark:bg-navy-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-5 sm:p-8">
+            <!-- ملخص النتائج الفوري -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-navy-900 to-slate-800 text-white text-center shadow-md">
+                    <div class="text-xs text-slate-300 font-semibold mb-1">المعدل العام (%)</div>
+                    <div id="calcAverage" class="text-3xl sm:text-4xl font-black text-amber-400">0.00%</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
+                    <div class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mb-1">المواد الناجحة (≥ 60)</div>
+                    <div id="calcPassedCount" class="text-3xl font-black text-emerald-600 dark:text-emerald-400">0</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
+                    <div class="text-xs text-rose-700 dark:text-rose-400 font-semibold mb-1">المواد الراسبة (< 60)</div>
+                    <div id="calcFailedCount" class="text-3xl font-black text-rose-600 dark:text-rose-400">0</div>
+                </div>
+            </div>
+
+            <!-- قائمة المواد في الحاسبة -->
+            <div id="calcRowsContainer" class="space-y-3 mb-6"></div>
+
+            <!-- أزرار التحكم بالحاسبة -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
+                <button onclick="addCalcRow()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-500/20 transition-all">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة مادة جديدة</span>
+                </button>
+                <button onclick="resetCalculator()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm transition-all">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>إعادة تصفير</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. قسم شاركنا ملفاتك ==================== -->
+    <section id="contribute" class="page-section hidden flex-1 py-10 md:py-14 bg-gradient-to-br from-navy-900 to-navy-950 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 mb-4">
+                    <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black">شاركنا ملفاتك وملخصاتك</h2>
+                <p class="text-slate-300 mt-2 max-w-xl mx-auto">لديك ملخص مفيد، دورة امتحانية جديدة، أو محاضرة مصورة؟ أرسل الرابط وسنقوم بمراجعته وإضافته للموقع باسمك.</p>
+            </div>
+
+            <form id="contributeForm" class="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">اسم الطالب (اختياري)</label>
+                        <input type="text" id="contribName" placeholder="مثال: م. أحمد العلي" class="w-full px-4 py-3 rounded-xl bg-navy-950/70 border border-slate-700 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">السنة الدراسية *</label>
+                        <select id="contribYear" required class="w-full px-4 py-3 rounded-xl bg-navy-950/70 border border-slate-700 text-white focus:border-amber-500 focus:outline-none">
+                            <option value="السنة الأولى">السنة الأولى</option>
+                            <option value="السنة الثانية">السنة الثانية</option>
+                            <option value="السنة الثالثة">السنة الثالثة</option>
+                            <option value="السنة الرابعة">السنة الرابعة</option>
+                            <option value="السنة الخامسة">السنة الخامسة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">اسم المادة *</label>
+                        <input type="text" id="contribSubject" required placeholder="مثال: محركات الاحتراق الداخلي 1" class="w-full px-4 py-3 rounded-xl bg-navy-950/70 border border-slate-700 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">نوع الملف *</label>
+                        <select id="contribType" required class="w-full px-4 py-3 rounded-xl bg-navy-950/70 border border-slate-700 text-white focus:border-amber-500 focus:outline-none">
+                            <option value="محاضرات الدكتور">محاضرات الدكتور</option>
+                            <option value="ملخصات ونوط">ملخصات ونوط</option>
+                            <option value="دورات امتحانية">دورات امتحانية</option>
+                            <option value="العملي والمخابر">العملي والمخابر</option>
+                            <option value="فيديو شرح مخبر">فيديو شرح مخبر (يوتيوب / درايف)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-200 mb-2">رابط الملف (Google Drive أو Telegram) *</label>
+                    <input type="url" id="contribLink" required placeholder="https://drive.google.com/..." class="w-full px-4 py-3 rounded-xl bg-navy-950/70 border border-slate-700 text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none text-left" dir="ltr">
+                </div>
+
+                <button type="submit" id="contribSubmitBtn" class="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>إرسال الملف لفريق القسم</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== تذييل الصفحة (Footer) ==================== -->
+    <footer class="bg-navy-950 text-slate-400 border-t border-slate-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-right">
+            <div>
+                <div class="font-extrabold text-white text-base">جامعة دمشق - كلية الهندسة الميكانيكية والكهربائية</div>
+                <div class="text-sm text-amber-400 font-semibold mt-0.5">قسم هندسة السيارات والآليات الثقيلة</div>
+            </div>
+            <div class="text-xs sm:text-sm">
+                مبادرة طلابية غير ربحية لخدمة طلاب القسم &copy; <span id="currentYear"></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== السحابة العائمة السفلية للتنقل بين الصفحات (Floating Dock) ==================== -->
+    <nav id="bottomDock" aria-label="التنقل السريع بين الأقسام" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[96vw]">
+        <div class="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:p-2 rounded-full bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl shadow-navy-950/20 dark:shadow-black/60 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <button data-page="hero" onclick="navigateTo('hero')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-house text-sm sm:text-base"></i>
+                <span>الرئيسية</span>
+            </button>
+            <button data-page="lectures" onclick="navigateTo('lectures')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-book-open text-sm sm:text-base"></i>
+                <span>المحاضرات</span>
+            </button>
+            <button data-page="labs" onclick="navigateTo('labs')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-flask-vial text-sm sm:text-base"></i>
+                <span>المخابر</span>
+            </button>
+            <button data-page="schedule" onclick="navigateTo('schedule')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-calendar-days text-sm sm:text-base"></i>
+                <span>الدوام</span>
+            </button>
+            <button data-page="groups" onclick="navigateTo('groups')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-users text-sm sm:text-base"></i>
+                <span>الكروبات</span>
+            </button>
+            <button data-page="software" onclick="navigateTo('software')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-laptop-code text-sm sm:text-base"></i>
+                <span>البرامج</span>
+            </button>
+            <button data-page="calculator" onclick="navigateTo('calculator')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-calculator text-sm sm:text-base"></i>
+                <span>الحاسبة</span>
+            </button>
+            <button data-page="contribute" onclick="navigateTo('contribute')" class="dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all">
+                <i class="fa-solid fa-cloud-arrow-up text-sm sm:text-base"></i>
+                <span>شاركنا</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== نافذة تفاصيل المادة والملفات (Subject Modal) ==================== -->
+    <div id="subjectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- رأس النافذة -->
+            <div class="bg-navy-900 text-white p-5 sm:p-6 flex items-start justify-between gap-4">
+                <div>
+                    <div id="modalSubjectMeta" class="text-xs font-bold text-amber-400 mb-1">السنة الأولى • الفصل الأول</div>
+                    <h3 id="modalSubjectTitle" class="text-xl sm:text-2xl font-black">اسم المادة</h3>
+                    <p id="modalSubjectDesc" class="text-xs sm:text-sm text-slate-300 mt-1">وصف مختصر للمادة</p>
+                </div>
+                <button onclick="closeModal('subjectModal')" aria-label="إغلاق" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- تبويبات ملفات المادة الأربعة -->
+            <div class="flex overflow-x-auto border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-900/50 px-3 pt-3 gap-1">
+                <button onclick="switchModalTab('lectures')" data-tab="lectures" class="modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-colors">
+                    <i class="fa-solid fa-chalkboard-user ml-1.5"></i>محاضرات الدكتور
+                </button>
+                <button onclick="switchModalTab('summaries')" data-tab="summaries" class="modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-colors">
+                    <i class="fa-solid fa-file-lines ml-1.5"></i>ملخصات ونوط
+                </button>
+                <button onclick="switchModalTab('exams')" data-tab="exams" class="modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-colors">
+                    <i class="fa-solid fa-file-circle-question ml-1.5"></i>دورات امتحانية
+                </button>
+                <button onclick="switchModalTab('labs')" data-tab="labs" class="modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-colors">
+                    <i class="fa-solid fa-flask ml-1.5"></i>العملي والمخابر
+                </button>
+            </div>
+
+            <!-- نموذج إضافة ملف جديد داخل التبويب (للأدمن فقط) -->
+            <div class="admin-only hidden bg-amber-50/80 dark:bg-amber-950/20 border-b border-amber-200 dark:border-amber-800/40 p-4">
+                <form id="addFileForm" onsubmit="handleAddFileToSubject(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                    <input type="text" id="newFileTitle" required placeholder="عنوان الملف (مثلاً: المحاضرة 4)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold focus:border-amber-500 focus:outline-none">
+                    <input type="url" id="newFileUrl" required placeholder="رابط Drive أو Telegram" dir="ltr" class="sm:col-span-4 px-3 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-left focus:border-amber-500 focus:outline-none">
+                    <select id="newFileType" class="sm:col-span-1 px-2 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold focus:outline-none">
+                        <option value="PDF">PDF</option>
+                        <option value="DRIVE">Drive</option>
+                        <option value="TG">TG</option>
+                    </select>
+                    <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition-colors">
+                        <i class="fa-solid fa-plus ml-1"></i>إضافة
+                    </button>
+                </form>
+            </div>
+
+            <!-- محتوى الملفات -->
+            <div id="modalFilesList" class="p-5 sm:p-6 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة مشغّل فيديو المخبر (Video Player Modal) ==================== -->
+    <div id="videoPlayerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/85 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-navy-900 text-white p-4 sm:p-5 flex items-start justify-between gap-4">
+                <div>
+                    <div id="videoModalMeta" class="text-xs font-bold text-amber-400 mb-1">السنة الثالثة • مخبر المحركات</div>
+                    <h3 id="videoModalTitle" class="text-lg sm:text-xl font-black">عنوان الفيديو</h3>
+                </div>
+                <button onclick="closeVideoPlayerModal()" aria-label="إغلاق" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="bg-black aspect-video w-full relative flex items-center justify-center">
+                <iframe id="videoPlayerIframe" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                <div id="videoPlayerFallback" class="hidden text-center p-6 text-slate-300">
+                    <i class="fa-solid fa-film text-4xl text-amber-400 mb-3"></i>
+                    <p class="font-bold text-sm sm:text-base mb-1">هذا الفيديو غير متاح للتشغيل المباشر حالياً أو الرابط تجريبي</p>
+                    <p class="text-xs text-slate-400">يمكنك إضافة رابط YouTube أو Google Drive حقيقي من وضع الأدمن.</p>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-navy-900/60">
+                <p id="videoModalDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                <a id="videoModalExternalLink" href="#" target="_blank" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>فتح الرابط خارجياً</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل فيديو مخبر (للأدمن) ==================== -->
+    <div id="labEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-7">
+            <h3 id="labEditorTitle" class="text-xl font-black text-slate-900 dark:text-white mb-5">إضافة فيديو مخبر جديد</h3>
+            <form onsubmit="handleSaveLab(event)" class="space-y-4">
+                <input type="hidden" id="editLabId">
+                <div>
+                    <label class="block text-xs font-bold mb-1">عنوان الفيديو *</label>
+                    <input type="text" id="editLabTitle" required placeholder="مثال: فحص منظومة الحقن الإلكتروني" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم المخبر / المادة *</label>
+                        <input type="text" id="editLabSubject" required placeholder="مخبر المحركات الحرارية" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">السنة الدراسية</label>
+                        <select id="editLabYear" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="1">السنة الأولى</option>
+                            <option value="2">السنة الثانية</option>
+                            <option value="3">السنة الثالثة</option>
+                            <option value="4">السنة الرابعة</option>
+                            <option value="5">السنة الخامسة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold mb-1">رابط الفيديو (YouTube أو Google Drive) *</label>
+                        <input type="text" id="editLabUrl" required placeholder="https://www.youtube.com/watch?v=..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">المدة</label>
+                        <input type="text" id="editLabDuration" placeholder="12:30" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-center font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">وصف مختصر للتجربة</label>
+                    <textarea id="editLabDesc" rows="2" placeholder="شرح عملي لخطوات التجربة والقراءات المطلوبة..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">حفظ الفيديو</button>
+                    <button type="button" onclick="closeModal('labEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة دخول الأدمن بالكود السري ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-lock text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 dark:text-white">دخول إدارة الموقع</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">أدخل الكود السري لتفعيل أزرار الإضافة والتعديل والحذف</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="adminSecretInput" required placeholder="أدخل الكود السري..." dir="ltr" class="w-full px-4 py-3.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-center font-extrabold tracking-widest text-lg focus:border-amber-500 focus:outline-none">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all">دخول</button>
+                    <button type="button" onclick="closeModal('adminLoginModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تغيير الكود السري ==================== -->
+    <div id="changeCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+            <h3 class="text-lg font-black text-slate-900 dark:text-white mb-2">تغيير الكود السري للأدمن</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">سيتم حفظ الكود الجديد سحابياً وتطبيقه فوراً.</p>
+            <form onsubmit="handleChangeSecretCode(event)" class="space-y-4">
+                <input type="text" id="newSecretCodeInput" required minlength="4" placeholder="الكود السري الجديد..." dir="ltr" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-center font-extrabold tracking-wider focus:border-amber-500 focus:outline-none">
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">حفظ الكود الجديد</button>
+                    <button type="button" onclick="closeModal('changeCodeModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة مشاركات الطلاب (للأدمن) ==================== -->
+    <div id="submissionsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black flex items-center gap-2"><i class="fa-solid fa-inbox text-amber-400"></i>مشاركات وملفات الطلاب</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">الملفات المرسلة من صفحة "شاركنا" بانتظار المراجعة والإضافة</p>
+                </div>
+                <button onclick="closeModal('submissionsModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="submissionsList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل مادة ==================== -->
+    <div id="subjectEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-7">
+            <h3 id="subjectEditorTitle" class="text-xl font-black text-slate-900 dark:text-white mb-5">إضافة مادة جديدة</h3>
+            <form onsubmit="handleSaveSubject(event)" class="space-y-4">
+                <input type="hidden" id="editSubjectId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">السنة الدراسية</label>
+                        <select id="editSubjectYear" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="1">السنة الأولى</option>
+                            <option value="2">السنة الثانية</option>
+                            <option value="3">السنة الثالثة</option>
+                            <option value="4">السنة الرابعة</option>
+                            <option value="5">السنة الخامسة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الفصل</label>
+                        <select id="editSubjectSem" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="1">الفصل الأول</option>
+                            <option value="2">الفصل الثاني</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold mb-1">اسم المادة *</label>
+                        <input type="text" id="editSubjectName" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الرمز</label>
+                        <input type="text" id="editSubjectCode" placeholder="AUTO301" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-left">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">وصف مختصر</label>
+                    <textarea id="editSubjectDesc" rows="2" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+                </div>
+                <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
+                    <input type="checkbox" id="editSubjectHasLab" class="w-4 h-4 accent-amber-500 rounded">
+                    <span>تتضمن المادة جلسات عملي / مخبر</span>
+                </label>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">حفظ المادة</button>
+                    <button type="button" onclick="closeModal('subjectEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل موعد دوام ==================== -->
+    <div id="scheduleEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-7">
+            <h3 id="scheduleEditorTitle" class="text-xl font-black text-slate-900 dark:text-white mb-5">إضافة موعد لبرنامج الدوام</h3>
+            <form onsubmit="handleSaveSchedule(event)" class="space-y-4">
+                <input type="hidden" id="editSchedId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">السنة الدراسية</label>
+                        <select id="editSchedYear" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="1">السنة الأولى</option>
+                            <option value="2">السنة الثانية</option>
+                            <option value="3">السنة الثالثة</option>
+                            <option value="4">السنة الرابعة</option>
+                            <option value="5">السنة الخامسة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اليوم</label>
+                        <select id="editSchedDay" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="الأحد">الأحد</option>
+                            <option value="الإثنين">الإثنين</option>
+                            <option value="الثلاثاء">الثلاثاء</option>
+                            <option value="الأربعاء">الأربعاء</option>
+                            <option value="الخميس">الخميس</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">الوقت *</label>
+                        <input type="text" id="editSchedTime" required placeholder="08:30 - 10:15" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">النوع</label>
+                        <select id="editSchedType" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="نظري">نظري</option>
+                            <option value="عملي">عملي</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم المادة *</label>
+                    <input type="text" id="editSchedSubject" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">القاعة / المخبر *</label>
+                    <input type="text" id="editSchedRoom" required placeholder="مثال: المدرج الأول / مخبر المحركات" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">حفظ الموعد</button>
+                    <button type="button" onclick="closeModal('scheduleEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل كروب ==================== -->
+    <div id="groupEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-7">
+            <h3 id="groupEditorTitle" class="text-xl font-black text-slate-900 dark:text-white mb-5">إضافة كروب / قناة</h3>
+            <form onsubmit="handleSaveGroup(event)" class="space-y-4">
+                <input type="hidden" id="editGroupId">
+                <div>
+                    <label class="block text-xs font-bold mb-1">التصنيف</label>
+                    <select id="editGroupKind" onchange="toggleGroupKindFields()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                        <option value="general">قناة عامة للقسم</option>
+                        <option value="year">كروب سنة دراسية (تلغرام + واتساب)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">الاسم / العنوان *</label>
+                    <input type="text" id="editGroupTitle" required placeholder="مثال: القناة الرسمية للقسم أو السنة الثالثة" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">الوصف</label>
+                    <input type="text" id="editGroupDesc" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm">
+                </div>
+                <div id="groupGeneralUrlWrap">
+                    <label class="block text-xs font-bold mb-1">رابط القناة (Telegram)</label>
+                    <input type="text" id="editGroupUrl" placeholder="https://t.me/..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                </div>
+                <div id="groupYearUrlsWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رابط تلغرام</label>
+                        <input type="text" id="editGroupTg" placeholder="https://t.me/..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رابط واتساب</label>
+                        <input type="text" id="editGroupWa" placeholder="https://chat.whatsapp.com/..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">حفظ الكروب</button>
+                    <button type="button" onclick="closeModal('groupEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة إضافة / تعديل برنامج هندسي ==================== -->
+    <div id="softwareEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-7">
+            <h3 id="softwareEditorTitle" class="text-xl font-black text-slate-900 dark:text-white mb-5">إضافة برنامج هندسي</h3>
+            <form onsubmit="handleSaveSoftware(event)" class="space-y-4">
+                <input type="hidden" id="editSwId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم البرنامج *</label>
+                        <input type="text" id="editSwName" required placeholder="SOLIDWORKS" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">التصنيف *</label>
+                        <input type="text" id="editSwCategory" required placeholder="تصميم ميكانيكي 3D" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">الوصف</label>
+                    <textarea id="editSwDesc" rows="2" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رابط التحميل</label>
+                        <input type="text" id="editSwDownload" placeholder="https://..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رابط الكورس التعليمي</label>
+                        <input type="text" id="editSwCourse" placeholder="https://youtube.com/..." dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm text-left">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">حفظ البرنامج</button>
+                    <button type="button" onclick="closeModal('softwareEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تأكيد الحذف (بديلة عن confirm) ==================== -->
+    <div id="confirmDeleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">تأكيد الحذف</h3>
+            <p id="confirmDeleteMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-6">هل أنت متأكد من حذف هذا العنصر؟</p>
+            <div class="flex gap-2">
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">نعم، احذف</button>
+                <button onclick="closeModal('confirmDeleteModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== إشعار منبثق (Toast Notification) ==================== -->
+    <div id="toastContainer" class="fixed bottom-24 left-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== الكود البرمجي الرئيسي (يعمل محلياً وعلى الويب بدون أي تعارض) ==================== -->
+    <script>
+        /**
+         * =========================================================================
+         * 1. أدوات مساعدة آمنة (تعمل على file:// والموبايل بدون أخطاء)
+         * =========================================================================
+         */
+        function generateId(prefix = 'id') {
+            try {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    return window.crypto.randomUUID();
+                }
+            } catch (e) {}
+            return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+        }
+
+        const STORAGE_KEY = 'damascus_auto_portal_v2';
+
+        function saveLocalState() {
+            try {
+                const payload = {
+                    secretCode: state.secretCode,
+                    subjects: state.subjects,
+                    labs: state.labs,
+                    schedules: state.schedules,
+                    groups: state.groups,
+                    software: state.software,
+                    submissions: state.submissions
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                // تجاهل الخطأ في حال كان التخزين المحلي مقيداً
+            }
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.secretCode) state.secretCode = parsed.secretCode;
+                if (Array.isArray(parsed.subjects) && parsed.subjects.length) state.subjects = parsed.subjects;
+                if (Array.isArray(parsed.labs)) state.labs = parsed.labs;
+                if (Array.isArray(parsed.schedules)) state.schedules = parsed.schedules;
+                if (Array.isArray(parsed.groups) && parsed.groups.length) state.groups = parsed.groups;
+                if (Array.isArray(parsed.software) && parsed.software.length) state.software = parsed.software;
+                if (Array.isArray(parsed.submissions)) state.submissions = parsed.submissions;
+            } catch (e) {
+                // الاستمرار بالبيانات الافتراضية
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 2. البيانات الافتراضية الأولية
+         * =========================================================================
+         */
+        const YEARS = [
+            { id: 1, name: "السنة الأولى", short: "سنة أولى" },
+            { id: 2, name: "السنة الثانية", short: "سنة ثانية" },
+            { id: 3, name: "السنة الثالثة", short: "سنة ثالثة" },
+            { id: 4, name: "السنة الرابعة", short: "سنة رابعة" },
+            { id: 5, name: "السنة الخامسة", short: "سنة خامسة" }
+        ];
+
+        const makeDefaultFiles = (subjectName) => ({
+            lectures: [
+                { id: generateId('f'), title: `المحاضرة الأولى - مدخل إلى ${subjectName}`, type: "PDF", url: "#" },
+                { id: generateId('f'), title: `مجلد محاضرات الدكتور الكامل`, type: "DRIVE", url: "#" }
+            ],
+            summaries: [
+                { id: generateId('f'), title: `ملخص شامل للمادة - إعداد طلاب القسم`, type: "PDF", url: "#" }
+            ],
+            exams: [
+                { id: generateId('f'), title: `تجميعة دورات امتحانية سابقة مع الحل`, type: "PDF", url: "#" }
+            ],
+            labs: [
+                { id: generateId('f'), title: `دليل جلسات العملي والمخبر`, type: "PDF", url: "#" }
+            ]
+        });
+
+        const DEFAULT_SUBJECTS = [
+            // السنة الأولى
+            { id: "y1s1-1", year: 1, semester: 1, name: "الرياضيات 1", code: "MATH101", hasLab: false, desc: "التفاضل والتكامل، النهايات، والمصفوفات." },
+            { id: "y1s1-2", year: 1, semester: 1, name: "الفيزياء", code: "PHYS101", hasLab: true, desc: "الميكانيك الفيزيائي، الكهرباء الساكنة، والضوء." },
+            { id: "y1s1-3", year: 1, semester: 1, name: "الرسم الهندسي", code: "DRAW101", hasLab: true, desc: "الإسقاطات الهندسية، المقاطع، والرسم اليدوي." },
+            { id: "y1s1-4", year: 1, semester: 1, name: "الميكانيك الهندسي (السكون)", code: "MECH101", hasLab: false, desc: "توازن القوى، العزوم، ومراكز الثقل." },
+            { id: "y1s2-1", year: 1, semester: 2, name: "الرياضيات 2", code: "MATH102", hasLab: false, desc: "المعادلات التفاضلية والتكاملات المتعددة." },
+            { id: "y1s2-2", year: 1, semester: 2, name: "الميكانيك الهندسي (التحريك)", code: "MECH102", hasLab: false, desc: "حركة الجسيمات والأجسام الصلبة." },
+            { id: "y1s2-3", year: 1, semester: 2, name: "ورشات هندسية 1", code: "WORK102", hasLab: true, desc: "مبادئ الخراطة واللحام والبرادة." },
+            // السنة الثانية
+            { id: "y2s1-1", year: 2, semester: 1, name: "مقاومة المواد 1", code: "STR201", hasLab: true, desc: "الإجهادات والانفعالات في العناصر الميكانيكية." },
+            { id: "y2s1-2", year: 2, semester: 1, name: "الترموديناميك 1", code: "THERM201", hasLab: true, desc: "القانون الأول والثاني للترموديناميك والدورات الحرارية." },
+            { id: "y2s1-3", year: 2, semester: 1, name: "علم المواد والمعادن", code: "MAT201", hasLab: true, desc: "البنية البلورية، مخطط الحديد والكربون، والمعالجات الحرارية." },
+            { id: "y2s2-1", year: 2, semester: 2, name: "مقاومة المواد 2", code: "STR202", hasLab: true, desc: "الالتواء، الانحناء المركب، والتحنيب." },
+            { id: "y2s2-2", year: 2, semester: 2, name: "نظرية الآلات والآليات", code: "TOM202", hasLab: true, desc: "تحليل السرعات والتسارعات في الآليات والمسننات." },
+            // السنة الثالثة
+            { id: "y3s1-1", year: 3, semester: 1, name: "محركات الاحتراق الداخلي 1", code: "ICE301", hasLab: true, desc: "مبادئ عمل المحركات، الاحتراق، والتغذية بالوقود." },
+            { id: "y3s1-2", year: 3, semester: 1, name: "ميكانيك الموائع", code: "FLUID301", hasLab: true, desc: "سكون وحركة الموائع والضغط والجريان في الأنابيب." },
+            { id: "y3s1-3", year: 3, semester: 1, name: "كهرباء السيارات 1", code: "AUTOE301", hasLab: true, desc: "البطارية، دارة الشحن، الإقلاع، والإشعال." },
+            { id: "y3s2-1", year: 3, semester: 2, name: "أجهزة نقل الحركة في السيارات", code: "TRANS302", hasLab: true, desc: "الفاصل، علبة السرعات، المحاور، والتفاضلي." },
+            { id: "y3s2-2", year: 3, semester: 2, name: "تصميم عناصر الآلات 2", code: "DES302", hasLab: false, desc: "تصميم المسننات، السيور، القوابض، والمكابح." },
+            // السنة الرابعة
+            { id: "y4s1-1", year: 4, semester: 1, name: "نظرية السيارات", code: "VTHEO401", hasLab: true, desc: "ديناميك السيارة، مقاومات الحركة، والتوازن." },
+            { id: "y4s1-2", year: 4, semester: 1, name: "الآليات الثقيلة والزراعية 1", code: "HEAVY401", hasLab: true, desc: "الجرارات، البلدوزرات، والآليات المجنزرة." },
+            { id: "y4s1-3", year: 4, semester: 1, name: "ميكاترونيكس السيارات", code: "MECHA401", hasLab: true, desc: "الحساسات، وحدة التحكم ECU، وشبكات CAN Bus." },
+            { id: "y4s2-1", year: 4, semester: 2, name: "أنظمة الكبح والأمان (ABS/ESP)", code: "BRAKE402", hasLab: true, desc: "المكابح الهيدروليكية والهوائية وأنظمة الثبات." },
+            { id: "y4s2-2", year: 4, semester: 2, name: "الآليات الهندسية وآليات الطرق", code: "ROAD402", hasLab: true, desc: "الحفارات، الرافعات، والمداحل." },
+            // السنة الخامسة
+            { id: "y5s1-1", year: 5, semester: 1, name: "تصميم السيارات والمركبات", code: "VDES501", hasLab: true, desc: "حسابات وتصميم الشاسيه والهيكل والأيروديناميك." },
+            { id: "y5s1-2", year: 5, semester: 1, name: "صيانة وتشخيص الأعطال", code: "DIAG501", hasLab: true, desc: "أجهزة الفحص OBD-II وطرق تشخيص أعطال المحرك." },
+            { id: "y5s1-3", year: 5, semester: 1, name: "أنظمة الهيدروليك والنيوماتيك", code: "HYD501", hasLab: true, desc: "الدارات الهيدروليكية في الآليات الثقيلة والمضخات." },
+            { id: "y5s2-1", year: 5, semester: 2, name: "مشروع التخرج", code: "GRAD502", hasLab: true, desc: "مشروع هندسي تطبيقي متكامل بإشراف دكتور القسم." },
+            { id: "y5s2-2", year: 5, semester: 2, name: "السيارات الكهربائية والهجينة", code: "EV502", hasLab: true, desc: "البطاريات، المحركات الكهربائية، وأنظمة استرجاع الطاقة." }
+        ].map(s => ({ ...s, files: makeDefaultFiles(s.name) }));
+
+        const DEFAULT_SCHEDULES = [
+            { id: "sc-1", year: 1, day: "الأحد", time: "08:30 - 10:15", subject: "الرياضيات 1", type: "نظري", room: "المدرج الأول" },
+            { id: "sc-2", year: 1, day: "الإثنين", time: "09:00 - 11:30", subject: "الرسم الهندسي", type: "عملي", room: "مرسم 2" },
+            { id: "sc-3", year: 2, day: "الأحد", time: "08:30 - 10:15", subject: "مقاومة المواد 1", type: "نظري", room: "المدرج الثالث" },
+            { id: "sc-4", year: 2, day: "الثلاثاء", time: "08:30 - 10:15", subject: "علم المواد والمعادن", type: "عملي", room: "مخبر المعادن" },
+            { id: "sc-5", year: 3, day: "الأحد", time: "08:30 - 10:15", subject: "محركات الاحتراق الداخلي 1", type: "نظري", room: "القاعة 12" },
+            { id: "sc-6", year: 3, day: "الثلاثاء", time: "10:30 - 12:15", subject: "كهرباء السيارات 1", type: "عملي", room: "مخبر كهرباء السيارات" },
+            { id: "sc-7", year: 4, day: "الأحد", time: "09:00 - 10:45", subject: "نظرية السيارات", type: "نظري", room: "القاعة 21" },
+            { id: "sc-8", year: 4, day: "الأربعاء", time: "09:00 - 11:00", subject: "ميكاترونيكس السيارات", type: "عملي", room: "مخبر الميكاترونيكس" },
+            { id: "sc-9", year: 5, day: "الإثنين", time: "10:30 - 12:30", subject: "صيانة وتشخيص الأعطال", type: "عملي", room: "ورشة السيارات" },
+            { id: "sc-10", year: 5, day: "الثلاثاء", time: "09:00 - 10:45", subject: "أنظمة الهيدروليك والنيوماتيك", type: "عملي", room: "مخبر الهيدروليك" }
+        ];
+
+        const DEFAULT_GROUPS = [
+            { id: "grp-g1", kind: "general", title: "القناة الرسمية للقسم", desc: "أخبار الكلية، الإعلانات الرسمية، ومواعيد الامتحانات.", url: "#", order: 1 },
+            { id: "grp-g2", kind: "general", title: "كروب النقاش العام", desc: "تجمع طلاب هندسة السيارات لتبادل الخبرات والاستفسارات.", url: "#", order: 2 },
+            { id: "grp-g3", kind: "general", title: "مكتبة القسم الشاملة", desc: "أرشيف الكتب الهندسية والمراجع والملفات القديمة.", url: "#", order: 3 },
+            { id: "grp-y1", kind: "year", title: "السنة الأولى", desc: "دفعة المستجدين - محاضرات وإعلانات السنة الأولى", telegram: "#", whatsapp: "#", order: 1 },
+            { id: "grp-y2", kind: "year", title: "السنة الثانية", desc: "ملفات ومناقشات مواد السنة الثانية", telegram: "#", whatsapp: "#", order: 2 },
+            { id: "grp-y3", kind: "year", title: "السنة الثالثة", desc: "بداية الاختصاص - محاضرات ومخابر السنة الثالثة", telegram: "#", whatsapp: "#", order: 3 },
+            { id: "grp-y4", kind: "year", title: "السنة الرابعة", desc: "ملفات السيارات والآليات الثقيلة للسنة الرابعة", telegram: "#", whatsapp: "#", order: 4 },
+            { id: "grp-y5", kind: "year", title: "السنة الخامسة", desc: "الخريجين - مشاريع التخرج ومواد السنة الخامسة", telegram: "#", whatsapp: "#", order: 5 }
+        ];
+
+        const DEFAULT_SOFTWARE = [
+            { id: "sw-1", name: "SOLIDWORKS", category: "تصميم ميكانيكي 3D", icon: "fa-cubes", color: "text-red-500 bg-red-500/10", desc: "البرنامج الأهم لتصميم القطع الميكانيكية وتجميع المحركات وهياكل السيارات.", downloadUrl: "#", courseUrl: "#" },
+            { id: "sw-2", name: "AutoCAD", category: "رسم هندسي 2D / 3D", icon: "fa-compass-drafting", color: "text-amber-500 bg-amber-500/10", desc: "أساسي لطلاب السنة الأولى والثانية في الرسم الهندسي والميكانيكي.", downloadUrl: "#", courseUrl: "#" },
+            { id: "sw-3", name: "MATLAB & Simulink", category: "محاكاة وتحكم آلي", icon: "fa-chart-line", color: "text-sky-500 bg-sky-500/10", desc: "لمحاكاة ديناميك السيارات، أنظمة التعليق، التحكم الآلي، وحل المعادلات.", downloadUrl: "#", courseUrl: "#" },
+            { id: "sw-4", name: "ANSYS Workbench", category: "تحليل CFD / FEA", icon: "fa-wind", color: "text-yellow-500 bg-yellow-500/10", desc: "لتحليل الأيروديناميك حول جسم السيارة، انتقال الحرارة، ومتانة الشاسيه.", downloadUrl: "#", courseUrl: "#" },
+            { id: "sw-5", name: "CATIA V5", category: "تصميم سطوح السيارات", icon: "fa-car-side", color: "text-indigo-500 bg-indigo-500/10", desc: "المعيار العالمي في شركات السيارات الكبرى لتصميم الهياكل والسطوح الانسيابية.", downloadUrl: "#", courseUrl: "#" }
+        ];
+
+        const DEFAULT_LABS = [
+            { id: "lab-1", year: 3, subject: "مخبر المحركات الحرارية", title: "فحص منظومة الحقن الإلكتروني والبخاخات", duration: "14:20", url: "#", desc: "شرح عملي بالصوت العربي لطريقة فحص ضغط الوقود واختبار البخاخات على منصة الفحص في المخبر." },
+            { id: "lab-2", year: 3, subject: "مخبر كهرباء السيارات", title: "فحص البطارية ومنظومة الشحن (الدينمو)", duration: "11:45", url: "#", desc: "كيفية قياس جهد البطارية وتيار الشحن باستخدام الآفومتر وتشخيص أعطال الديودات والمنظم." },
+            { id: "lab-3", year: 3, subject: "مخبر ميكانيك السوائل", title: "تجربة برنولي وقياس ضياعات الضغط في الأنابيب", duration: "09:50", url: "#", desc: "توضيح عملي لقراءة أنابيب البيزومتر وحساب السرعة والضغط الساكن والديناميكي." },
+            { id: "lab-4", year: 2, subject: "مخبر مقاومة المواد", title: "اختبار الشد للفولاذ وقراءة مخطط الإجهاد والانفعال", duration: "13:10", url: "#", desc: "خطوات تثبيت العينة على آلة الشد وتحديد حد المرونة وإجهاد الخضوع والانقطاع." },
+            { id: "lab-5", year: 4, subject: "مخبر أنظمة التعليق والفرامل", title: "فحص نظام المكابح الهيدروليكية وحساسات ABS", duration: "16:05", url: "#", desc: "شرح مكونات الدارة الهيدروليكية للفرامل وطريقة تنفيس الهواء واختبار حساس سرعة العجلة." }
+        ];
+
+        /**
+         * =========================================================================
+         * 3. حالة التطبيق وإعدادات Firebase الاختيارية
+         * =========================================================================
+         * لتفعيل الحفظ السحابي على GitHub/Netlify، الصق كود firebaseConfig الخاص بك
+         * مكان القيمة null أدناه:
+         */
+         const CUSTOM_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA7_ttbEwzbD-yiB3XevgLvthJFuLvvVeM",
+  authDomain: "auto-eb039.firebaseapp.com",
+  projectId: "auto-eb039",
+  storageBucket: "auto-eb039.firebasestorage.app",
+  messagingSenderId: "197742646828",
+  appId: "1:197742646828:web:c1500fa447036cf4ee2389"
+}; 
+
+        let cloudApi = {
+            ready: false,
+            saveDoc: async () => {},
+            removeDoc: async () => {}
+        };
+
+        let state = {
+            secretCode: "AUTO2026",
+            isAdmin: false,
+            currentPage: "hero",
+            lectureYear: 1,
+            semester: 1,
+            labsYear: 0,
+            labsSearch: "",
+            scheduleYear: 1,
+            activeSubjectId: null,
+            activeModalTab: "lectures",
+            subjects: [...DEFAULT_SUBJECTS],
+            labs: [...DEFAULT_LABS],
+            schedules: [...DEFAULT_SCHEDULES],
+            groups: [...DEFAULT_GROUPS],
+            software: [...DEFAULT_SOFTWARE],
+            submissions: []
+        };
+
+        // بيانات حاسبة المعدل (تدعم 30/70 و 20/80 و 100 نظري)
+        let calcRows = [
+            { id: 1, name: "مادة 1", system: "30-70", practical: 25, theory: 50 },
+            { id: 2, name: "مادة 2", system: "20-80", practical: 16, theory: 60 },
+            { id: 3, name: "مادة 3", system: "0-100", practical: 0, theory: 75 }
+        ];
+
+        /**
+         * تحميل Firebase بشكل اختياري ومعزول تماماً (لا يؤثر أبداً على عمل الموقع محلياً)
+         */
+        async function initCloudOptional() {
+            try {
+                if (window.location.protocol === 'file:') return;
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'damascus-auto-portal';
+                const fbConfig = CUSTOM_FIREBASE_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+                const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (!fbConfig) return;
+
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+
+                const app = appMod.initializeApp(fbConfig);
+                const auth = authMod.getAuth(app);
+                const db = fsMod.getFirestore(app);
+
+                const cred = initialToken
+                    ? await authMod.signInWithCustomToken(auth, initialToken)
+                    : await authMod.signInAnonymously(auth);
+                if (!cred || !cred.user) return;
+
+                const getCol = (c) => fsMod.collection(db, 'artifacts', appId, 'public', 'data', c);
+                const getDocRef = (c, id) => fsMod.doc(db, 'artifacts', appId, 'public', 'data', c, id);
+
+                cloudApi.ready = true;
+                cloudApi.saveDoc = (c, id, data, opts) => fsMod.setDoc(getDocRef(c, id), data, opts || {});
+                cloudApi.removeDoc = (c, id) => fsMod.deleteDoc(getDocRef(c, id));
+
+                const configRef = getDocRef('portal_config', 'main');
+                const configSnap = await fsMod.getDoc(configRef);
+                if (!configSnap.exists()) {
+                    await fsMod.setDoc(configRef, { secretCode: state.secretCode, seeded: true });
+                    await Promise.all([
+                        ...state.subjects.map(s => fsMod.setDoc(getDocRef('subjects', s.id), s)),
+                        ...state.labs.map(l => fsMod.setDoc(getDocRef('labs', l.id), l)),
+                        ...state.schedules.map(sc => fsMod.setDoc(getDocRef('schedules', sc.id), sc)),
+                        ...state.groups.map(g => fsMod.setDoc(getDocRef('groups', g.id), g)),
+                        ...state.software.map(sw => fsMod.setDoc(getDocRef('software', sw.id), sw))
+                    ]);
+                }
+
+                fsMod.onSnapshot(configRef, (snap) => {
+                    if (snap.exists() && snap.data().secretCode) {
+                        state.secretCode = snap.data().secretCode;
+                        saveLocalState();
+                    }
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('subjects'), (snap) => {
+                    state.subjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalState();
+                    renderHeroYears();
+                    renderSubjects();
+                    if (state.activeSubjectId) renderModalFiles();
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('labs'), (snap) => {
+                    state.labs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalState();
+                    renderLabs();
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('schedules'), (snap) => {
+                    state.schedules = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalState();
+                    renderScheduleTable();
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('groups'), (snap) => {
+                    state.groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalState();
+                    renderGroups();
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('software'), (snap) => {
+                    state.software = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    saveLocalState();
+                    renderSoftware();
+                }, () => {});
+
+                fsMod.onSnapshot(getCol('submissions'), (snap) => {
+                    state.submissions = snap.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    saveLocalState();
+                    updateSubmissionsBadge();
+                    renderSubmissionsList();
+                }, () => {});
+            } catch (err) {
+                // في حال عدم توفر الإنترنت أو Firebase يستمر الموقع بالعمل محلياً بشكل طبيعي
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 4. التهيئة العامة والتنقل بين الصفحات
+         * =========================================================================
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalState();
+            initTheme();
+            initMobileMenu();
+            initGlobalSearch();
+            initContributeForm();
+            renderAll();
+            navigateTo('hero');
+            const yearEl = document.getElementById('currentYear');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            initCloudOptional();
+        });
+
+        function renderAll() {
+            renderHeroYears();
+            renderYearTabs();
+            renderSubjects();
+            renderLabsYearTabs();
+            renderLabs();
+            renderScheduleTabs();
+            renderScheduleTable();
+            renderGroups();
+            renderSoftware();
+            renderCalcRows();
+            updateSubmissionsBadge();
+            updateAdminUI();
+        }
+
+        function initTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggleBtn');
+            const icon = document.getElementById('themeIcon');
+
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-base';
+            }
+
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    html.classList.toggle('dark');
+                    const isDark = html.classList.contains('dark');
+                    if (icon) icon.className = isDark ? 'fa-solid fa-sun text-base' : 'fa-solid fa-moon text-base';
+                });
+            }
+        }
+
+        function initMobileMenu() {
+            const btn = document.getElementById('mobileMenuBtn');
+            const menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+            }
+        }
+
+        function navigateTo(pageId, event) {
+            if (event) event.preventDefault();
+            const target = document.getElementById(pageId);
+            if (!target) return;
+
+            state.currentPage = pageId;
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            target.classList.remove('hidden');
+
+            // تحديث السحابة العائمة السفلية
+            document.querySelectorAll('.dock-btn').forEach(btn => {
+                const isActive = btn.dataset.page === pageId;
+                btn.className = isActive
+                    ? "dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all bg-amber-500 text-white shadow-lg shadow-amber-500/30 scale-105"
+                    : "dock-btn flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400";
+            });
+
+            // تحديث القائمة العلوية
+            document.querySelectorAll('.top-nav-link').forEach(link => {
+                const isActive = link.dataset.page === pageId;
+                link.className = isActive
+                    ? "top-nav-link px-3 py-2 rounded-lg text-sm font-extrabold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 transition-colors"
+                    : "top-nav-link px-3 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors";
+            });
+
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpToYearLectures(yearId) {
+            state.lectureYear = yearId;
+            renderYearTabs();
+            renderSubjects();
+            navigateTo('lectures');
+        }
+
+        /**
+         * =========================================================================
+         * 5. وضع الأدمن بالكود السري (Admin Mode)
+         * =========================================================================
+         */
+        function handleAdminButtonClick() {
+            if (state.isAdmin) {
+                showToast("وضع الأدمن مفعل حالياً.", "info");
+            } else {
+                document.getElementById('adminSecretInput').value = '';
+                openModal('adminLoginModal');
+                setTimeout(() => document.getElementById('adminSecretInput').focus(), 100);
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('adminSecretInput').value.trim();
+            if (entered === state.secretCode) {
+                state.isAdmin = true;
+                closeModal('adminLoginModal');
+                updateAdminUI();
+                showToast("تم تفعيل وضع الأدمن بنجاح!", "success");
+            } else {
+                showToast("الكود السري غير صحيح، حاول مرة أخرى.", "warning");
+            }
+        }
+
+        function logoutAdmin() {
+            state.isAdmin = false;
+            updateAdminUI();
+            showToast("تم تسجيل الخروج من وضع الأدمن.", "info");
+        }
+
+        function updateAdminUI() {
+            const banner = document.getElementById('adminBanner');
+            const lockIcon = document.getElementById('adminLockIcon');
+            const lockBtn = document.getElementById('adminLockBtn');
+
+            if (state.isAdmin) {
+                banner.classList.remove('hidden');
+                lockIcon.className = 'fa-solid fa-lock-open text-base';
+                lockBtn.classList.add('text-amber-500', 'bg-amber-500/10');
+            } else {
+                banner.classList.add('hidden');
+                lockIcon.className = 'fa-solid fa-lock text-base';
+                lockBtn.classList.remove('text-amber-500', 'bg-amber-500/10');
+            }
+
+            document.querySelectorAll('.admin-only').forEach(el => {
+                if (state.isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            renderSubjects();
+            renderLabs();
+            renderScheduleTable();
+            renderGroups();
+            renderSoftware();
+            if (state.activeSubjectId) renderModalFiles();
+        }
+
+        function openChangeCodeModal() {
+            document.getElementById('newSecretCodeInput').value = state.secretCode;
+            openModal('changeCodeModal');
+        }
+
+        async function handleChangeSecretCode(e) {
+            e.preventDefault();
+            const newCode = document.getElementById('newSecretCodeInput').value.trim();
+            if (newCode.length < 4) return;
+
+            state.secretCode = newCode;
+            saveLocalState();
+            if (cloudApi.ready) {
+                await cloudApi.saveDoc('portal_config', 'main', { secretCode: newCode, seeded: true }, { merge: true });
+            }
+            closeModal('changeCodeModal');
+            showToast("تم حفظ الكود السري الجديد بنجاح.", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 6. البحث الفوري وبطاقات الرئيسية
+         * =========================================================================
+         */
+        function renderHeroYears() {
+            const container = document.getElementById('heroYearsGrid');
+            if (!container) return;
+            container.innerHTML = YEARS.map(y => {
+                const count = state.subjects.filter(s => Number(s.year) === y.id).length;
+                return `
+                    <button onclick="jumpToYearLectures(${y.id})" class="p-3.5 rounded-2xl bg-white/10 hover:bg-amber-500 border border-white/10 hover:border-amber-400 text-white transition-all group text-center">
+                        <div class="font-extrabold text-sm sm:text-base">${y.name}</div>
+                        <div class="text-[11px] text-amber-300 group-hover:text-white mt-0.5 font-bold">${count} مادة</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function initGlobalSearch() {
+            const input = document.getElementById('globalSearchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const dropdown = document.getElementById('searchResultsDropdown');
+            if (!input || !clearBtn || !dropdown) return;
+
+            input.addEventListener('input', () => {
+                const query = input.value.trim().toLowerCase();
+                if (!query) {
+                    dropdown.classList.add('hidden');
+                    clearBtn.classList.add('hidden');
+                    return;
+                }
+                clearBtn.classList.remove('hidden');
+                const subMatches = state.subjects.filter(s =>
+                    (s.name || '').toLowerCase().includes(query) ||
+                    (s.desc || '').toLowerCase().includes(query) ||
+                    (s.code || '').toLowerCase().includes(query)
+                );
+                const labMatches = state.labs.filter(l =>
+                    (l.title || '').toLowerCase().includes(query) ||
+                    (l.subject || '').toLowerCase().includes(query) ||
+                    (l.desc || '').toLowerCase().includes(query)
+                );
+
+                if (subMatches.length === 0 && labMatches.length === 0) {
+                    dropdown.innerHTML = `<div class="p-5 text-center text-slate-500 text-sm font-bold">لا توجد مادة أو فيديو مخبر مطابق للبحث</div>`;
+                } else {
+                    const subHtml = subMatches.map(s => {
+                        const yName = YEARS.find(y => y.id === Number(s.year))?.name || '';
+                        const semName = Number(s.semester) === 1 ? "الفصل الأول" : "الفصل الثاني";
+                        return `
+                            <button onclick="openSubjectFromSearch('${s.id}')" class="w-full p-4 flex items-center justify-between hover:bg-amber-50 dark:hover:bg-slate-700/60 transition-colors text-right">
+                                <div>
+                                    <div class="font-bold text-slate-900 dark:text-white">${s.name}</div>
+                                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${yName} • ${semName}</div>
+                                </div>
+                                <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">مادة</span>
+                            </button>
+                        `;
+                    }).join('');
+
+                    const labHtml = labMatches.map(l => {
+                        const yName = YEARS.find(y => y.id === Number(l.year))?.name || '';
+                        return `
+                            <button onclick="openLabFromSearch('${l.id}')" class="w-full p-4 flex items-center justify-between hover:bg-rose-50 dark:hover:bg-slate-700/60 transition-colors text-right">
+                                <div>
+                                    <div class="font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-circle-play text-rose-500 ml-1.5"></i>${l.title}</div>
+                                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${l.subject} • ${yName}</div>
+                                </div>
+                                <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400">فيديو مخبر</span>
+                            </button>
+                        `;
+                    }).join('');
+
+                    dropdown.innerHTML = subHtml + labHtml;
+                }
+                dropdown.classList.remove('hidden');
+            });
+
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                dropdown.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                input.focus();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        function openSubjectFromSearch(id) {
+            document.getElementById('searchResultsDropdown').classList.add('hidden');
+            openSubjectModal(id);
+        }
+
+        function openLabFromSearch(id) {
+            document.getElementById('searchResultsDropdown').classList.add('hidden');
+            openVideoPlayerModal(id);
+        }
+
+        /**
+         * =========================================================================
+         * 7. قسم المحاضرات والمواد + CRUD للأدمن
+         * =========================================================================
+         */
+        function renderYearTabs() {
+            const container = document.getElementById('yearTabsContainer');
+            if (!container) return;
+            container.innerHTML = YEARS.map(y => {
+                const isActive = y.id === state.lectureYear;
+                return `
+                    <button onclick="selectLectureYear(${y.id})" class="px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+                        isActive
+                        ? 'bg-amber-500 text-white shadow-md shadow-amber-500/25'
+                        : 'bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-amber-500'
+                    }">${y.name}</button>
+                `;
+            }).join('');
+        }
+
+        function selectLectureYear(yearId) {
+            state.lectureYear = yearId;
+            renderYearTabs();
+            renderSubjects();
+        }
+
+        function selectSemester(sem) {
+            state.semester = sem;
+            const s1 = document.getElementById('sem1Btn');
+            const s2 = document.getElementById('sem2Btn');
+            if (s1 && s2) {
+                s1.className = sem === 1
+                    ? "px-6 py-2.5 rounded-xl font-bold text-sm transition-all bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm"
+                    : "px-6 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+                s2.className = sem === 2
+                    ? "px-6 py-2.5 rounded-xl font-bold text-sm transition-all bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm"
+                    : "px-6 py-2.5 rounded-xl font-bold text-sm transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+            }
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjectsGrid');
+            if (!grid) return;
+            const list = state.subjects.filter(s => Number(s.year) === state.lectureYear && Number(s.semester) === state.semester);
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-14 bg-white dark:bg-navy-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 font-bold">لا توجد مواد مضافة لهذا الفصل حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(sub => `
+                <div class="group bg-white dark:bg-navy-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 hover:border-amber-500 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold" dir="ltr">${sub.code || 'AUTO'}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${sub.hasLab ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold"><i class="fa-solid fa-flask ml-1"></i>عملي</span>` : ''}
+                                ${state.isAdmin ? `
+                                    <button onclick="openSubjectEditorModal('${sub.id}')" class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white text-xs" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="confirmDelete('حذف مادة ${sub.name}؟', () => deleteSubject('${sub.id}'))" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white text-xs" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <h3 onclick="openSubjectModal('${sub.id}')" class="cursor-pointer text-lg font-black text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors mb-2">${sub.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5">${sub.desc || ''}</p>
+                    </div>
+                    <button onclick="openSubjectModal('${sub.id}')" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-700/70 group-hover:bg-amber-500 text-slate-800 dark:text-white group-hover:text-white font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>فتح المحاضرات والملفات</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openSubjectModal(subjectId) {
+            const sub = state.subjects.find(s => s.id === subjectId);
+            if (!sub) return;
+            state.activeSubjectId = subjectId;
+            state.activeModalTab = 'lectures';
+
+            const yName = YEARS.find(y => y.id === Number(sub.year))?.name || '';
+            const semName = Number(sub.semester) === 1 ? 'الفصل الأول' : 'الفصل الثاني';
+            document.getElementById('modalSubjectMeta').textContent = `${yName} • ${semName}`;
+            document.getElementById('modalSubjectTitle').textContent = sub.name;
+            document.getElementById('modalSubjectDesc').textContent = sub.desc || '';
+
+            switchModalTab('lectures');
+            openModal('subjectModal');
+        }
+
+        function switchModalTab(tab) {
+            state.activeModalTab = tab;
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.className = isActive
+                    ? "modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-navy-800 transition-colors"
+                    : "modal-tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors";
+            });
+            renderModalFiles();
+        }
+
+        function renderModalFiles() {
+            const container = document.getElementById('modalFilesList');
+            const sub = state.subjects.find(s => s.id === state.activeSubjectId);
+            if (!container || !sub) return;
+
+            const files = (sub.files && sub.files[state.activeModalTab]) ? sub.files[state.activeModalTab] : [];
+            if (files.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 font-bold text-sm">لا توجد ملفات مضافة في هذا القسم حالياً.</div>`;
+                return;
+            }
+
+            const typeIcons = {
+                PDF: 'text-rose-500 bg-rose-500/10',
+                DRIVE: 'text-emerald-500 bg-emerald-500/10',
+                TG: 'text-sky-500 bg-sky-500/10'
+            };
+
+            container.innerHTML = files.map(f => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-navy-900/60 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl ${typeIcons[f.type] || typeIcons.PDF} flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${f.type === 'DRIVE' ? 'fa-hard-drive' : f.type === 'TG' ? 'fa-paper-plane' : 'fa-file-pdf'} text-base"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${f.title}</div>
+                            <div class="text-[11px] font-bold text-slate-400">${f.type || 'PDF'}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="${f.url || '#'}" onclick="handlePlaceholderLink(event, '${f.url || '#'}', '${f.title}')" target="_blank" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition-colors">
+                            <i class="fa-solid fa-download ml-1"></i>فتح
+                        </a>
+                        ${state.isAdmin ? `
+                            <button onclick="deleteFileFromSubject('${f.id}')" class="p-2 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500 hover:text-white transition-colors" title="حذف الملف">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openSubjectEditorModal(id = null) {
+            const sub = id ? state.subjects.find(s => s.id === id) : null;
+            document.getElementById('subjectEditorTitle').textContent = sub ? 'تعديل بيانات المادة' : 'إضافة مادة جديدة';
+            document.getElementById('editSubjectId').value = sub ? sub.id : '';
+            document.getElementById('editSubjectYear').value = sub ? sub.year : state.lectureYear;
+            document.getElementById('editSubjectSem').value = sub ? sub.semester : state.semester;
+            document.getElementById('editSubjectName').value = sub ? sub.name : '';
+            document.getElementById('editSubjectCode').value = sub ? (sub.code || '') : '';
+            document.getElementById('editSubjectDesc').value = sub ? (sub.desc || '') : '';
+            document.getElementById('editSubjectHasLab').checked = sub ? !!sub.hasLab : false;
+            openModal('subjectEditorModal');
+        }
+
+        async function handleSaveSubject(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('editSubjectId').value;
+            const existing = existingId ? state.subjects.find(s => s.id === existingId) : null;
+            const id = existingId || generateId('sub');
+            const name = document.getElementById('editSubjectName').value.trim();
+
+            const data = {
+                id,
+                year: Number(document.getElementById('editSubjectYear').value),
+                semester: Number(document.getElementById('editSubjectSem').value),
+                name,
+                code: document.getElementById('editSubjectCode').value.trim(),
+                desc: document.getElementById('editSubjectDesc').value.trim(),
+                hasLab: document.getElementById('editSubjectHasLab').checked,
+                files: existing?.files || makeDefaultFiles(name)
+            };
+
+            const idx = state.subjects.findIndex(s => s.id === id);
+            if (idx >= 0) state.subjects[idx] = data;
+            else state.subjects.push(data);
+            saveLocalState();
+            renderHeroYears();
+            renderSubjects();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('subjects', id, data);
+            closeModal('subjectEditorModal');
+            showToast("تم حفظ المادة بنجاح", "success");
+        }
+
+        async function deleteSubject(id) {
+            state.subjects = state.subjects.filter(s => s.id !== id);
+            saveLocalState();
+            renderHeroYears();
+            renderSubjects();
+            if (cloudApi.ready) await cloudApi.removeDoc('subjects', id);
+            showToast("تم حذف المادة بنجاح", "success");
+        }
+
+        async function handleAddFileToSubject(e) {
+            e.preventDefault();
+            const sub = state.subjects.find(s => s.id === state.activeSubjectId);
+            if (!sub) return;
+
+            const newFile = {
+                id: generateId('f'),
+                title: document.getElementById('newFileTitle').value.trim(),
+                url: document.getElementById('newFileUrl').value.trim(),
+                type: document.getElementById('newFileType').value
+            };
+
+            const updatedFiles = {
+                lectures: [...(sub.files?.lectures || [])],
+                summaries: [...(sub.files?.summaries || [])],
+                exams: [...(sub.files?.exams || [])],
+                labs: [...(sub.files?.labs || [])]
+            };
+            updatedFiles[state.activeModalTab].unshift(newFile);
+            const updatedSub = { ...sub, files: updatedFiles };
+
+            const idx = state.subjects.findIndex(s => s.id === sub.id);
+            if (idx >= 0) state.subjects[idx] = updatedSub;
+            saveLocalState();
+            renderModalFiles();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('subjects', sub.id, updatedSub);
+            document.getElementById('addFileForm').reset();
+            showToast("تمت إضافة الملف بنجاح", "success");
+        }
+
+        async function deleteFileFromSubject(fileId) {
+            const sub = state.subjects.find(s => s.id === state.activeSubjectId);
+            if (!sub) return;
+
+            const updatedFiles = {
+                lectures: [...(sub.files?.lectures || [])],
+                summaries: [...(sub.files?.summaries || [])],
+                exams: [...(sub.files?.exams || [])],
+                labs: [...(sub.files?.labs || [])]
+            };
+            updatedFiles[state.activeModalTab] = updatedFiles[state.activeModalTab].filter(f => f.id !== fileId);
+            const updatedSub = { ...sub, files: updatedFiles };
+
+            const idx = state.subjects.findIndex(s => s.id === sub.id);
+            if (idx >= 0) state.subjects[idx] = updatedSub;
+            saveLocalState();
+            renderModalFiles();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('subjects', sub.id, updatedSub);
+            showToast("تم حذف الملف بنجاح", "info");
+        }
+
+        /**
+         * =========================================================================
+         * 8. قسم فيديوهات المخابر (YouTube & Google Drive Embed + CRUD للأدمن)
+         * =========================================================================
+         */
+        function extractYoutubeId(url) {
+            if (!url) return null;
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function parseVideoEmbedUrl(url) {
+            if (!url || url === '#') return null;
+            const ytId = extractYoutubeId(url);
+            if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0`;
+
+            const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+
+            return null;
+        }
+
+        function renderLabsYearTabs() {
+            const container = document.getElementById('labsYearTabs');
+            if (!container) return;
+            const items = [{ id: 0, name: "الكل" }, ...YEARS];
+            container.innerHTML = items.map(y => {
+                const isActive = y.id === state.labsYear;
+                return `
+                    <button onclick="selectLabsYear(${y.id})" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+                        isActive
+                        ? 'bg-rose-600 text-white shadow-md'
+                        : 'bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-rose-500'
+                    }">${y.name}</button>
+                `;
+            }).join('');
+        }
+
+        function selectLabsYear(yearId) {
+            state.labsYear = yearId;
+            renderLabsYearTabs();
+            renderLabs();
+        }
+
+        function handleLabsSearch(val) {
+            state.labsSearch = val.trim().toLowerCase();
+            renderLabs();
+        }
+
+        function renderLabs() {
+            const grid = document.getElementById('labsGrid');
+            if (!grid) return;
+
+            const filtered = state.labs.filter(l => {
+                const matchYear = state.labsYear === 0 || Number(l.year) === state.labsYear;
+                const q = state.labsSearch;
+                const matchText = !q ||
+                    (l.title || '').toLowerCase().includes(q) ||
+                    (l.subject || '').toLowerCase().includes(q) ||
+                    (l.desc || '').toLowerCase().includes(q);
+                return matchYear && matchText;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-14 bg-white dark:bg-navy-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 font-bold">لا توجد فيديوهات مخابر مطابقة حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(lab => {
+                const yName = YEARS.find(y => y.id === Number(lab.year))?.short || '';
+                const ytId = extractYoutubeId(lab.url);
+                const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
+
+                return `
+                    <div class="group bg-white dark:bg-navy-800 rounded-3xl border border-slate-200 dark:border-slate-700 hover:border-rose-500 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div onclick="openVideoPlayerModal('${lab.id}')" class="relative aspect-video bg-gradient-to-br from-navy-900 via-slate-800 to-navy-950 cursor-pointer overflow-hidden flex items-center justify-center">
+                                ${thumbUrl ? `<img src="${thumbUrl}" alt="${lab.title}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'">` : `<i class="fa-solid fa-flask-vial text-5xl text-white/15"></i>`}
+                                <div class="absolute inset-0 bg-navy-950/30 group-hover:bg-navy-950/15 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                                        <i class="fa-solid fa-play text-lg mr-[-2px]"></i>
+                                    </div>
+                                </div>
+                                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-extrabold shadow">
+                                    <i class="fa-solid fa-microphone-lines ml-1"></i>شرح عربي
+                                </span>
+                                ${lab.duration ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-bold" dir="ltr">${lab.duration}</span>` : ''}
+                            </div>
+
+                            <div class="p-5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">${lab.subject}</span>
+                                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold">${yName}</span>
+                                </div>
+                                <h3 onclick="openVideoPlayerModal('${lab.id}')" class="cursor-pointer text-base font-extrabold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors mb-2 leading-snug">${lab.title}</h3>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${lab.desc || ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-2">
+                            <button onclick="openVideoPlayerModal('${lab.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 dark:bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-play"></i><span>مشاهدة الشرح</span>
+                            </button>
+                            ${state.isAdmin ? `
+                                <button onclick="openLabEditorModal('${lab.id}')" class="p-2.5 rounded-xl bg-sky-500/15 text-sky-600 hover:bg-sky-500 hover:text-white transition-colors" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="confirmDelete('هل تريد حذف فيديو ${lab.title}؟', () => deleteLab('${lab.id}'))" class="p-2.5 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500 hover:text-white transition-colors" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openVideoPlayerModal(labId) {
+            const lab = state.labs.find(l => l.id === labId);
+            if (!lab) return;
+
+            const yName = YEARS.find(y => y.id === Number(lab.year))?.name || '';
+            document.getElementById('videoModalMeta').textContent = `${yName} • ${lab.subject}`;
+            document.getElementById('videoModalTitle').textContent = lab.title;
+            document.getElementById('videoModalDesc').textContent = lab.desc || '';
+
+            const extLink = document.getElementById('videoModalExternalLink');
+            if (lab.url && lab.url !== '#') {
+                extLink.href = lab.url;
+                extLink.classList.remove('hidden');
+            } else {
+                extLink.classList.add('hidden');
+            }
+
+            const iframe = document.getElementById('videoPlayerIframe');
+            const fallback = document.getElementById('videoPlayerFallback');
+            const embedUrl = parseVideoEmbedUrl(lab.url);
+
+            if (embedUrl) {
+                iframe.src = embedUrl;
+                iframe.classList.remove('hidden');
+                fallback.classList.add('hidden');
+            } else {
+                iframe.src = '';
+                iframe.classList.add('hidden');
+                fallback.classList.remove('hidden');
+            }
+
+            openModal('videoPlayerModal');
+        }
+
+        function closeVideoPlayerModal() {
+            const iframe = document.getElementById('videoPlayerIframe');
+            if (iframe) iframe.src = '';
+            closeModal('videoPlayerModal');
+        }
+
+        function openLabEditorModal(id = null) {
+            const lab = id ? state.labs.find(l => l.id === id) : null;
+            document.getElementById('labEditorTitle').textContent = lab ? 'تعديل فيديو المخبر' : 'إضافة فيديو مخبر جديد';
+            document.getElementById('editLabId').value = lab ? lab.id : '';
+            document.getElementById('editLabTitle').value = lab ? lab.title : '';
+            document.getElementById('editLabSubject').value = lab ? lab.subject : '';
+            document.getElementById('editLabYear').value = lab ? lab.year : (state.labsYear || 3);
+            document.getElementById('editLabUrl').value = lab ? (lab.url || '') : '';
+            document.getElementById('editLabDuration').value = lab ? (lab.duration || '') : '';
+            document.getElementById('editLabDesc').value = lab ? (lab.desc || '') : '';
+            openModal('labEditorModal');
+        }
+
+        async function handleSaveLab(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('editLabId').value;
+            const id = existingId || generateId('lab');
+            const data = {
+                id,
+                title: document.getElementById('editLabTitle').value.trim(),
+                subject: document.getElementById('editLabSubject').value.trim(),
+                year: Number(document.getElementById('editLabYear').value),
+                url: document.getElementById('editLabUrl').value.trim() || '#',
+                duration: document.getElementById('editLabDuration').value.trim(),
+                desc: document.getElementById('editLabDesc').value.trim()
+            };
+
+            const idx = state.labs.findIndex(l => l.id === id);
+            if (idx >= 0) state.labs[idx] = data;
+            else state.labs.unshift(data);
+            saveLocalState();
+            renderLabs();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('labs', id, data);
+            closeModal('labEditorModal');
+            showToast("تم حفظ فيديو المخبر بنجاح", "success");
+        }
+
+        async function deleteLab(id) {
+            state.labs = state.labs.filter(l => l.id !== id);
+            saveLocalState();
+            renderLabs();
+            if (cloudApi.ready) await cloudApi.removeDoc('labs', id);
+            showToast("تم حذف الفيديو بنجاح", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 9. قسم برنامج الدوام الأسبوعي + CRUD للأدمن
+         * =========================================================================
+         */
+        function renderScheduleTabs() {
+            const container = document.getElementById('scheduleYearTabs');
+            if (!container) return;
+            container.innerHTML = YEARS.map(y => {
+                const isActive = y.id === state.scheduleYear;
+                return `
+                    <button onclick="selectScheduleYear(${y.id})" class="px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+                        isActive
+                        ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25'
+                        : 'bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-sky-500'
+                    }">${y.name}</button>
+                `;
+            }).join('');
+        }
+
+        function selectScheduleYear(yearId) {
+            state.scheduleYear = yearId;
+            renderScheduleTabs();
+            renderScheduleTable();
+        }
+
+        function renderScheduleTable() {
+            const tbody = document.getElementById('scheduleTableBody');
+            if (!tbody) return;
+            const dayOrder = { "الأحد": 1, "الإثنين": 2, "الثلاثاء": 3, "الأربعاء": 4, "الخميس": 5 };
+            const rows = state.schedules
+                .filter(s => Number(s.year) === state.scheduleYear)
+                .sort((a, b) => (dayOrder[a.day] || 9) - (dayOrder[b.day] || 9));
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 font-bold">لا توجد مواعيد دوام مضافة لهذه السنة حالياً.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-navy-900/40 transition-colors">
+                    <td class="py-4 px-5 font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${r.day}</td>
+                    <td class="py-4 px-5 font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap" dir="ltr">${r.time}</td>
+                    <td class="py-4 px-5 font-bold text-slate-800 dark:text-slate-100">${r.subject}</td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${r.type === 'عملي' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">${r.type}</span>
+                    </td>
+                    <td class="py-4 px-5 text-slate-600 dark:text-slate-300 font-semibold">${r.room}</td>
+                    <td class="admin-only ${state.isAdmin ? '' : 'hidden'} py-4 px-5 text-center whitespace-nowrap">
+                        <button onclick="openScheduleEditorModal('${r.id}')" class="p-2 rounded-lg bg-sky-500/15 text-sky-600 hover:bg-sky-500 hover:text-white ml-1" title="تعديل"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="confirmDelete('حذف موعد ${r.subject}؟', () => deleteSchedule('${r.id}'))" class="p-2 rounded-lg bg-rose-500/15 text-rose-600 hover:bg-rose-500 hover:text-white" title="حذف"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openScheduleEditorModal(id = null) {
+            const item = id ? state.schedules.find(s => s.id === id) : null;
+            document.getElementById('scheduleEditorTitle').textContent = item ? 'تعديل موعد الدوام' : 'إضافة موعد لبرنامج الدوام';
+            document.getElementById('editSchedId').value = item ? item.id : '';
+            document.getElementById('editSchedYear').value = item ? item.year : state.scheduleYear;
+            document.getElementById('editSchedDay').value = item ? item.day : 'الأحد';
+            document.getElementById('editSchedTime').value = item ? item.time : '';
+            document.getElementById('editSchedType').value = item ? item.type : 'نظري';
+            document.getElementById('editSchedSubject').value = item ? item.subject : '';
+            document.getElementById('editSchedRoom').value = item ? item.room : '';
+            openModal('scheduleEditorModal');
+        }
+
+        async function handleSaveSchedule(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('editSchedId').value;
+            const id = existingId || generateId('sc');
+            const data = {
+                id,
+                year: Number(document.getElementById('editSchedYear').value),
+                day: document.getElementById('editSchedDay').value,
+                time: document.getElementById('editSchedTime').value.trim(),
+                type: document.getElementById('editSchedType').value,
+                subject: document.getElementById('editSchedSubject').value.trim(),
+                room: document.getElementById('editSchedRoom').value.trim()
+            };
+
+            const idx = state.schedules.findIndex(s => s.id === id);
+            if (idx >= 0) state.schedules[idx] = data;
+            else state.schedules.push(data);
+            saveLocalState();
+            renderScheduleTable();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('schedules', id, data);
+            closeModal('scheduleEditorModal');
+            showToast("تم حفظ موعد الدوام بنجاح", "success");
+        }
+
+        async function deleteSchedule(id) {
+            state.schedules = state.schedules.filter(s => s.id !== id);
+            saveLocalState();
+            renderScheduleTable();
+            if (cloudApi.ready) await cloudApi.removeDoc('schedules', id);
+            showToast("تم حذف الموعد بنجاح", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 10. قسم الكروبات والصفحات + CRUD للأدمن
+         * =========================================================================
+         */
+        function renderGroups() {
+            const genContainer = document.getElementById('generalGroupsContainer');
+            const yearContainer = document.getElementById('yearGroupsContainer');
+            if (!genContainer || !yearContainer) return;
+
+            const general = state.groups.filter(g => g.kind === 'general').sort((a, b) => (a.order || 99) - (b.order || 99));
+            const byYear = state.groups.filter(g => g.kind === 'year').sort((a, b) => (a.order || 99) - (b.order || 99));
+
+            genContainer.innerHTML = general.map(g => `
+                <div class="bg-white dark:bg-navy-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center">
+                                <i class="fa-brands fa-telegram text-2xl"></i>
+                            </div>
+                            ${state.isAdmin ? `
+                                <div class="flex gap-1">
+                                    <button onclick="openGroupEditorModal('${g.id}')" class="p-2 rounded-lg bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="confirmDelete('حذف ${g.title}؟', () => deleteGroup('${g.id}'))" class="p-2 rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">${g.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">${g.desc || ''}</p>
+                    </div>
+                    <a href="${g.url || '#'}" onclick="handlePlaceholderLink(event, '${g.url || '#'}', '${g.title}')" target="_blank" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm text-center transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-telegram text-base"></i><span>انضمام للقناة</span>
+                    </a>
+                </div>
+            `).join('');
+
+            yearContainer.innerHTML = byYear.map(g => `
+                <div class="bg-white dark:bg-navy-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-lg font-black text-slate-900 dark:text-white">${g.title}</h4>
+                            ${state.isAdmin ? `
+                                <div class="flex gap-1">
+                                    <button onclick="openGroupEditorModal('${g.id}')" class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="confirmDelete('حذف ${g.title}؟', () => deleteGroup('${g.id}'))" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5">${g.desc || ''}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="${g.telegram || '#'}" onclick="handlePlaceholderLink(event, '${g.telegram || '#'}', 'تلغرام ${g.title}')" target="_blank" class="py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-brands fa-telegram text-sm"></i><span>تلغرام</span>
+                        </a>
+                        <a href="${g.whatsapp || '#'}" onclick="handlePlaceholderLink(event, '${g.whatsapp || '#'}', 'واتساب ${g.title}')" target="_blank" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-brands fa-whatsapp text-sm"></i><span>واتساب</span>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleGroupKindFields() {
+            const kind = document.getElementById('editGroupKind').value;
+            document.getElementById('groupGeneralUrlWrap').classList.toggle('hidden', kind !== 'general');
+            document.getElementById('groupYearUrlsWrap').classList.toggle('hidden', kind !== 'year');
+        }
+
+        function openGroupEditorModal(id = null) {
+            const g = id ? state.groups.find(x => x.id === id) : null;
+            document.getElementById('groupEditorTitle').textContent = g ? 'تعديل بيانات الكروب' : 'إضافة كروب / قناة';
+            document.getElementById('editGroupId').value = g ? g.id : '';
+            document.getElementById('editGroupKind').value = g ? g.kind : 'general';
+            document.getElementById('editGroupTitle').value = g ? g.title : '';
+            document.getElementById('editGroupDesc').value = g ? (g.desc || '') : '';
+            document.getElementById('editGroupUrl').value = g ? (g.url || '') : '';
+            document.getElementById('editGroupTg').value = g ? (g.telegram || '') : '';
+            document.getElementById('editGroupWa').value = g ? (g.whatsapp || '') : '';
+            toggleGroupKindFields();
+            openModal('groupEditorModal');
+        }
+
+        async function handleSaveGroup(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('editGroupId').value;
+            const id = existingId || generateId('grp');
+            const kind = document.getElementById('editGroupKind').value;
+            const data = {
+                id,
+                kind,
+                title: document.getElementById('editGroupTitle').value.trim(),
+                desc: document.getElementById('editGroupDesc').value.trim(),
+                url: document.getElementById('editGroupUrl').value.trim() || '#',
+                telegram: document.getElementById('editGroupTg').value.trim() || '#',
+                whatsapp: document.getElementById('editGroupWa').value.trim() || '#',
+                order: Date.now()
+            };
+
+            const idx = state.groups.findIndex(g => g.id === id);
+            if (idx >= 0) {
+                data.order = state.groups[idx].order || data.order;
+                state.groups[idx] = data;
+            } else {
+                state.groups.push(data);
+            }
+            saveLocalState();
+            renderGroups();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('groups', id, data);
+            closeModal('groupEditorModal');
+            showToast("تم حفظ الكروب بنجاح", "success");
+        }
+
+        async function deleteGroup(id) {
+            state.groups = state.groups.filter(g => g.id !== id);
+            saveLocalState();
+            renderGroups();
+            if (cloudApi.ready) await cloudApi.removeDoc('groups', id);
+            showToast("تم حذف الكروب بنجاح", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 11. قسم البرامج الهندسية + CRUD للأدمن
+         * =========================================================================
+         */
+        function renderSoftware() {
+            const grid = document.getElementById('softwareGrid');
+            if (!grid) return;
+            if (state.software.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-14 bg-white dark:bg-navy-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-400 font-bold">لا توجد برامج مضافة حالياً.</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.software.map(sw => `
+                <div class="bg-white dark:bg-navy-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="w-12 h-12 rounded-2xl ${sw.color || 'text-emerald-500 bg-emerald-500/10'} flex items-center justify-center">
+                                <i class="fa-solid ${sw.icon || 'fa-laptop-code'} text-xl"></i>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold">${sw.category}</span>
+                                ${state.isAdmin ? `
+                                    <button onclick="openSoftwareEditorModal('${sw.id}')" class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="confirmDelete('حذف برنامج ${sw.name}؟', () => deleteSoftware('${sw.id}'))" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white text-xs"><i class="fa-solid fa-trash"></i></button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white mb-2" dir="ltr">${sw.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-6">${sw.desc || ''}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="${sw.downloadUrl || '#'}" onclick="handlePlaceholderLink(event, '${sw.downloadUrl || '#'}', 'تحميل ${sw.name}')" target="_blank" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-download"></i><span>تحميل</span>
+                        </a>
+                        <a href="${sw.courseUrl || '#'}" onclick="handlePlaceholderLink(event, '${sw.courseUrl || '#'}', 'كورس ${sw.name}')" target="_blank" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-amber-500 text-slate-700 dark:text-slate-200 hover:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-brands fa-youtube"></i><span>كورس تعلم</span>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openSoftwareEditorModal(id = null) {
+            const sw = id ? state.software.find(x => x.id === id) : null;
+            document.getElementById('softwareEditorTitle').textContent = sw ? 'تعديل البرنامج' : 'إضافة برنامج هندسي';
+            document.getElementById('editSwId').value = sw ? sw.id : '';
+            document.getElementById('editSwName').value = sw ? sw.name : '';
+            document.getElementById('editSwCategory').value = sw ? sw.category : '';
+            document.getElementById('editSwDesc').value = sw ? (sw.desc || '') : '';
+            document.getElementById('editSwDownload').value = sw ? (sw.downloadUrl || '') : '';
+            document.getElementById('editSwCourse').value = sw ? (sw.courseUrl || '') : '';
+            openModal('softwareEditorModal');
+        }
+
+        async function handleSaveSoftware(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('editSwId').value;
+            const existing = existingId ? state.software.find(x => x.id === existingId) : null;
+            const id = existingId || generateId('sw');
+            const data = {
+                id,
+                name: document.getElementById('editSwName').value.trim(),
+                category: document.getElementById('editSwCategory').value.trim(),
+                desc: document.getElementById('editSwDesc').value.trim(),
+                downloadUrl: document.getElementById('editSwDownload').value.trim() || '#',
+                courseUrl: document.getElementById('editSwCourse').value.trim() || '#',
+                icon: existing?.icon || 'fa-laptop-code',
+                color: existing?.color || 'text-emerald-500 bg-emerald-500/10'
+            };
+
+            const idx = state.software.findIndex(x => x.id === id);
+            if (idx >= 0) state.software[idx] = data;
+            else state.software.push(data);
+            saveLocalState();
+            renderSoftware();
+
+            if (cloudApi.ready) await cloudApi.saveDoc('software', id, data);
+            closeModal('softwareEditorModal');
+            showToast("تم حفظ البرنامج بنجاح", "success");
+        }
+
+        async function deleteSoftware(id) {
+            state.software = state.software.filter(x => x.id !== id);
+            saveLocalState();
+            renderSoftware();
+            if (cloudApi.ready) await cloudApi.removeDoc('software', id);
+            showToast("تم حذف البرنامج بنجاح", "success");
+        }
+
+        /**
+         * =========================================================================
+         * 12. حاسبة المعدل التفاعلية (نظام جامعة دمشق: 30/70 و 20/80 و 100 نظري)
+         * =========================================================================
+         */
+        function getCalcSystemLimits(system) {
+            if (system === '20-80') return { maxP: 20, maxT: 80, hasPractical: true };
+            if (system === '0-100') return { maxP: 0, maxT: 100, hasPractical: false };
+            return { maxP: 30, maxT: 70, hasPractical: true };
+        }
+
+        function renderCalcRows() {
+            const container = document.getElementById('calcRowsContainer');
+            if (!container) return;
+            container.innerHTML = calcRows.map(row => {
+                const sys = row.system || '30-70';
+                const { maxP, maxT, hasPractical } = getCalcSystemLimits(sys);
+                const pVal = hasPractical ? (Number(row.practical) || 0) : 0;
+                const tVal = Number(row.theory) || 0;
+                const total = pVal + tVal;
+                const isPassed = total >= 60;
+
+                return `
+                    <div class="grid grid-cols-12 gap-3 items-end p-4 rounded-2xl bg-slate-50 dark:bg-navy-900/60 border border-slate-200 dark:border-slate-700">
+                        <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1">اسم المادة</label>
+                            <input type="text" value="${row.name}" oninput="updateCalcRow(${row.id}, 'name', this.value)" placeholder="اسم المادة" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:border-amber-500 focus:outline-none">
+                        </div>
+
+                        <div class="col-span-12 sm:col-span-6 lg:col-span-3">
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1">نظام العلامات</label>
+                            <select onchange="updateCalcRow(${row.id}, 'system', this.value)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:border-amber-500 focus:outline-none">
+                                <option value="30-70" ${sys === '30-70' ? 'selected' : ''}>عملي 30 / نظري 70</option>
+                                <option value="20-80" ${sys === '20-80' ? 'selected' : ''}>عملي 20 / نظري 80</option>
+                                <option value="0-100" ${sys === '0-100' ? 'selected' : ''}>نظري فقط من 100</option>
+                            </select>
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-4 lg:col-span-2">
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1">${hasPractical ? `العملي (0-${maxP})` : 'بدون عملي'}</label>
+                            <input
+                                type="number"
+                                id="calcP-${row.id}"
+                                min="0"
+                                max="${maxP}"
+                                value="${hasPractical ? row.practical : ''}"
+                                placeholder="${hasPractical ? `0-${maxP}` : '—'}"
+                                ${hasPractical ? '' : 'disabled'}
+                                oninput="updateCalcRow(${row.id}, 'practical', this.value, this)"
+                                class="w-full px-3 py-2.5 rounded-xl border text-sm font-bold text-center focus:outline-none transition-colors ${
+                                    hasPractical
+                                    ? 'bg-white dark:bg-navy-800 border-slate-200 dark:border-slate-700 focus:border-amber-500'
+                                    : 'bg-slate-200/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed'
+                                }"
+                            >
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-4 lg:col-span-2">
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1">النظري (0-${maxT})</label>
+                            <input
+                                type="number"
+                                id="calcT-${row.id}"
+                                min="0"
+                                max="${maxT}"
+                                value="${row.theory}"
+                                placeholder="0-${maxT}"
+                                oninput="updateCalcRow(${row.id}, 'theory', this.value, this)"
+                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center focus:border-amber-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <div class="col-span-12 sm:col-span-4 lg:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0">
+                            <div class="flex items-center gap-2">
+                                <span id="rowTotal-${row.id}" class="text-base font-black text-slate-900 dark:text-white">${total}</span>
+                                <span id="rowBadge-${row.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                    ${isPassed ? 'ناجح' : 'راسب'}
+                                </span>
+                            </div>
+                            <button onclick="removeCalcRow(${row.id})" aria-label="حذف المادة" class="p-2.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            recalculateSummary();
+        }
+
+        function updateCalcRow(id, field, value, inputEl = null) {
+            const row = calcRows.find(r => r.id === id);
+            if (!row) return;
+
+            if (field === 'system') {
+                row.system = value;
+                const { maxP, maxT, hasPractical } = getCalcSystemLimits(value);
+                if (!hasPractical) {
+                    row.practical = 0;
+                } else if (row.practical !== '' && Number(row.practical) > maxP) {
+                    row.practical = maxP;
+                }
+                if (row.theory !== '' && Number(row.theory) > maxT) {
+                    row.theory = maxT;
+                }
+                renderCalcRows();
+                return;
+            }
+
+            const { maxP, maxT, hasPractical } = getCalcSystemLimits(row.system || '30-70');
+
+            if (field === 'practical') {
+                if (value === '') {
+                    row.practical = '';
+                } else {
+                    const clamped = Math.min(maxP, Math.max(0, Number(value)));
+                    row.practical = clamped;
+                    if (inputEl && Number(value) !== clamped) inputEl.value = clamped;
+                }
+            } else if (field === 'theory') {
+                if (value === '') {
+                    row.theory = '';
+                } else {
+                    const clamped = Math.min(maxT, Math.max(0, Number(value)));
+                    row.theory = clamped;
+                    if (inputEl && Number(value) !== clamped) inputEl.value = clamped;
+                }
+            } else {
+                row.name = value;
+            }
+
+            const total = (hasPractical ? (Number(row.practical) || 0) : 0) + (Number(row.theory) || 0);
+            const isPassed = total >= 60;
+            const totalEl = document.getElementById(`rowTotal-${id}`);
+            const badgeEl = document.getElementById(`rowBadge-${id}`);
+            if (totalEl && badgeEl) {
+                totalEl.textContent = total;
+                badgeEl.textContent = isPassed ? 'ناجح' : 'راسب';
+                badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+            }
+            recalculateSummary();
+        }
+
+        function addCalcRow() {
+            const nextId = calcRows.length > 0 ? Math.max(...calcRows.map(r => r.id)) + 1 : 1;
+            calcRows.push({ id: nextId, name: `مادة ${calcRows.length + 1}`, system: "30-70", practical: 20, theory: 40 });
+            renderCalcRows();
+        }
+
+        function removeCalcRow(id) {
+            if (calcRows.length <= 1) {
+                showToast('يجب أن تحتوي الحاسبة على مادة واحدة على الأقل.', 'warning');
+                return;
+            }
+            calcRows = calcRows.filter(r => r.id !== id);
+            renderCalcRows();
+        }
+
+        function resetCalculator() {
+            calcRows = [
+                { id: 1, name: "مادة 1", system: "30-70", practical: 0, theory: 0 },
+                { id: 2, name: "مادة 2", system: "20-80", practical: 0, theory: 0 }
+            ];
+            renderCalcRows();
+            showToast('تم تصفير الحاسبة بنجاح.', 'info');
+        }
+
+        function recalculateSummary() {
+            if (calcRows.length === 0) return;
+            let sum = 0, passed = 0, failed = 0;
+            calcRows.forEach(r => {
+                const { hasPractical } = getCalcSystemLimits(r.system || '30-70');
+                const t = (hasPractical ? (Number(r.practical) || 0) : 0) + (Number(r.theory) || 0);
+                sum += t;
+                if (t >= 60) passed++;
+                else failed++;
+            });
+            document.getElementById('calcAverage').textContent = `${(sum / calcRows.length).toFixed(2)}%`;
+            document.getElementById('calcPassedCount').textContent = passed;
+            document.getElementById('calcFailedCount').textContent = failed;
+        }
+
+        /**
+         * =========================================================================
+         * 13. مشاركات الطلاب + عرض للأدمن
+         * =========================================================================
+         */
+        function initContributeForm() {
+            const form = document.getElementById('contributeForm');
+            if (!form) return;
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = generateId('subm');
+                const submission = {
+                    id,
+                    name: document.getElementById('contribName').value.trim() || 'طالب في القسم',
+                    year: document.getElementById('contribYear').value,
+                    subject: document.getElementById('contribSubject').value.trim(),
+                    type: document.getElementById('contribType').value,
+                    link: document.getElementById('contribLink').value.trim(),
+                    createdAt: Date.now()
+                };
+
+                state.submissions.unshift(submission);
+                saveLocalState();
+                updateSubmissionsBadge();
+                renderSubmissionsList();
+
+                if (cloudApi.ready) await cloudApi.saveDoc('submissions', id, submission);
+                showToast("تم إرسال مشاركتك بنجاح — شكراً لك!", "success");
+                form.reset();
+            });
+        }
+
+        function updateSubmissionsBadge() {
+            const badge = document.getElementById('submissionsCountBadge');
+            if (badge) badge.textContent = state.submissions.length;
+        }
+
+        function openSubmissionsModal() {
+            renderSubmissionsList();
+            openModal('submissionsModal');
+        }
+
+        function renderSubmissionsList() {
+            const container = document.getElementById('submissionsList');
+            if (!container) return;
+            if (state.submissions.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400 font-bold text-sm">لا توجد مشاركات طلابية جديدة حالياً.</div>`;
+                return;
+            }
+            container.innerHTML = state.submissions.map(s => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-navy-900/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-extrabold text-slate-900 dark:text-white text-sm">${s.subject}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">${s.type}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold">${s.year}</span>
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">المرسل: ${s.name}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="${s.link}" target="_blank" class="px-3.5 py-2 rounded-xl bg-navy-900 dark:bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition-colors">
+                            <i class="fa-solid fa-link ml-1"></i>فتح الرابط
+                        </a>
+                        <button onclick="deleteSubmission('${s.id}')" class="p-2 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500 hover:text-white transition-colors" title="حذف بعد المراجعة">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deleteSubmission(id) {
+            state.submissions = state.submissions.filter(s => s.id !== id);
+            saveLocalState();
+            updateSubmissionsBadge();
+            renderSubmissionsList();
+            if (cloudApi.ready) await cloudApi.removeDoc('submissions', id);
+            showToast("تم حذف المشاركة.", "info");
+        }
+
+        /**
+         * =========================================================================
+         * 14. أدوات مساعدة (Modals, Confirm, Toasts)
+         * =========================================================================
+         */
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            document.body.style.overflow = '';
+            if (id === 'subjectModal') state.activeSubjectId = null;
+        }
+
+        function confirmDelete(message, onConfirm) {
+            document.getElementById('confirmDeleteMessage').textContent = message;
+            const btn = document.getElementById('confirmDeleteBtn');
+            btn.onclick = async () => {
+                closeModal('confirmDeleteModal');
+                await onConfirm();
+            };
+            openModal('confirmDeleteModal');
+        }
+
+        function handlePlaceholderLink(event, url, title) {
+            if (!url || url === '#') {
+                event.preventDefault();
+                showToast(`رابط "${title}" غير مضاف بعد. يمكنك إضافته من وضع الأدمن.`, 'info');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-navy-900 dark:bg-slate-800 text-white border border-amber-500/40',
+                warning: 'bg-amber-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                info: 'fa-circle-info text-amber-400',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-bold max-w-sm transform transition-all duration-300 translate-y-4 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeVideoPlayerModal();
+                ['subjectModal', 'labEditorModal', 'adminLoginModal', 'changeCodeModal', 'submissionsModal', 'subjectEditorModal', 'scheduleEditorModal', 'groupEditorModal', 'softwareEditorModal', 'confirmDeleteModal'].forEach(closeModal);
+            }
+        });
+    </script>
+</body>
+</html>
