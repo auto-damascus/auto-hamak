@@ -1136,19 +1136,44 @@
 
                 const app = appMod.initializeApp(fbConfig);
                 const auth = authMod.getAuth(app);
-                const db = fsMod.getFirestore(app);
+                let db;
+                try {
+                    db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+                } catch (e) {
+                    db = fsMod.getFirestore(app);
+                }
 
-                const cred = initialToken
-                    ? await authMod.signInWithCustomToken(auth, initialToken)
-                    : await authMod.signInAnonymously(auth);
-                if (!cred || !cred.user) return;
+                // محاولة تسجيل الدخول المجهول بشكل اختياري بدون تعطيل الاتصال بـ Firestore
+                try {
+                    if (initialToken) {
+                        await authMod.signInWithCustomToken(auth, initialToken);
+                    } else {
+                        await authMod.signInAnonymously(auth);
+                    }
+                } catch (authErr) {
+                    console.warn("Firebase Auth skipped (continuing with Firestore):", authErr);
+                }
 
                 const getCol = (c) => fsMod.collection(db, 'artifacts', appId, 'public', 'data', c);
                 const getDocRef = (c, id) => fsMod.doc(db, 'artifacts', appId, 'public', 'data', c, id);
 
                 cloudApi.ready = true;
-                cloudApi.saveDoc = (c, id, data, opts) => fsMod.setDoc(getDocRef(c, id), data, opts || {});
-                cloudApi.removeDoc = (c, id) => fsMod.deleteDoc(getDocRef(c, id));
+                cloudApi.saveDoc = async (c, id, data, opts) => {
+                    try {
+                        await fsMod.setDoc(getDocRef(c, id), data, opts || {});
+                    } catch (e) {
+                        console.error("Firestore save error:", e);
+                        showToast("تعذر الحفظ السحابي — تأكد من اتصال الإنترنت أو الـ VPN", "warning");
+                    }
+                };
+                cloudApi.removeDoc = async (c, id) => {
+                    try {
+                        await fsMod.deleteDoc(getDocRef(c, id));
+                    } catch (e) {
+                        console.error("Firestore delete error:", e);
+                        showToast("تعذر الحذف السحابي — تأكد من اتصال الإنترنت أو الـ VPN", "warning");
+                    }
+                };
 
                 const configRef = getDocRef('portal_config', 'main');
                 const configSnap = await fsMod.getDoc(configRef);
@@ -1211,7 +1236,7 @@
                     renderSubmissionsList();
                 }, () => {});
             } catch (err) {
-                // في حال عدم توفر الإنترنت أو Firebase يستمر الموقع بالعمل محلياً بشكل طبيعي
+                console.error("Firebase init error:", err);
             }
         }
 
