@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>جامعة دمشق | هندسة السيارات والآليات الثقيلة</title>
+
+    <!-- إعدادات تطبيق الويب (PWA) لأندرويد وآيفون -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="هندسة السيارات">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     
     <!-- خط Cairo العربي من Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +50,52 @@
             }
         }
     </script>
+    <style>
+        @keyframes splashGearSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes splashCursorBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .splash-gear-spin {
+            animation: splashGearSpin 6s linear infinite;
+        }
+        .splash-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.15em;
+            background-color: #f59e0b;
+            margin-right: 4px;
+            vertical-align: middle;
+            border-radius: 2px;
+            animation: splashCursorBlink 0.75s infinite;
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 font-sans transition-colors duration-300 overflow-x-hidden pb-28 min-h-screen flex flex-col">
+
+    <!-- ==================== شاشة ترحيبية متحركة (Splash Screen) ==================== -->
+    <div id="splashScreen" onclick="dismissSplash()" class="fixed inset-0 z-[100] bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-700 cursor-pointer select-none">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
+            <div class="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-amber-500 blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-sky-500 blur-3xl"></div>
+        </div>
+        <div class="relative z-10 flex flex-col items-center max-w-md">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shadow-2xl shadow-amber-500/30 mb-6">
+                <i class="fa-solid fa-gear text-4xl sm:text-5xl splash-gear-spin"></i>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-400 mb-1">جامعة دمشق — كلية الهمك</div>
+            <div class="text-lg sm:text-xl font-black text-white mb-6">هندسة السيارات والآليات الثقيلة</div>
+            <div class="px-5 py-3 rounded-2xl bg-white/5 border border-amber-500/30 backdrop-blur-md min-h-[56px] flex items-center justify-center">
+                <span class="text-xs sm:text-sm font-bold text-slate-300 ml-2">إعداد وتطوير:</span>
+                <span id="splashTypedName" class="text-lg sm:text-2xl font-black text-amber-400"></span>
+                <span class="splash-cursor"></span>
+            </div>
+            <div class="mt-6 text-[11px] text-slate-500 font-semibold">اضغط في أي مكان للمتابعة</div>
+        </div>
+    </div>
 
     <!-- ==================== شريط وضع الأدمن العلوي (يظهر فقط عند التفعيل) ==================== -->
     <div id="adminBanner" class="hidden sticky top-0 z-50 bg-gradient-to-l from-amber-600 via-amber-500 to-orange-500 text-white shadow-lg">
@@ -100,6 +153,11 @@
 
                 <!-- أزرار التحكم (حساب الطالب + الأدمن + الوضع الليلي + قائمة الموبايل) -->
                 <div class="flex items-center gap-2">
+                    <!-- زر تثبيت التطبيق (PWA) -->
+                    <button id="pwaInstallBtn" onclick="handlePwaInstallClick()" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition-all" title="تثبيت الموقع كتطبيق على جوالك">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span class="hidden sm:inline">تثبيت التطبيق</span>
+                    </button>
                     <!-- زر تسجيل الدخول السحابي (بدون VPN) -->
                     <div id="navAuthContainer" class="flex items-center">
                         <button id="navAuthBtn" onclick="openStudentAuthModal()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول لحفظ علاماتك سحابياً بدون VPN">
@@ -823,10 +881,14 @@
                     <label class="block text-xs font-bold mb-1">وصف مختصر</label>
                     <textarea id="editSubjectDesc" rows="2" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
                 </div>
-                <label class="flex items-center gap-2 text-sm font-bold cursor-pointer">
-                    <input type="checkbox" id="editSubjectHasLab" class="w-4 h-4 accent-amber-500 rounded">
-                    <span>تتضمن المادة جلسات عملي / مخبر</span>
-                </label>
+                <div>
+                    <label class="block text-xs font-bold mb-1">نظام علامات المادة (العملي والمخبر)</label>
+                    <select id="editSubjectGradeSystem" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:border-amber-500 focus:outline-none">
+                        <option value="30-70">30 عملي (مخبر) / 70 نظري</option>
+                        <option value="20-80">20 عملي (بدون مخبر) / 80 نظري</option>
+                        <option value="0-100">100 نظري (بدون عملي ومخبر)</option>
+                    </select>
+                </div>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">حفظ المادة</button>
                     <button type="button" onclick="closeModal('subjectEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
@@ -985,6 +1047,34 @@
                 <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">نعم، احذف</button>
                 <button onclick="closeModal('confirmDeleteModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تعليمات التثبيت على آيفون (iOS Safari) ==================== -->
+    <div id="iosInstallModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-brands fa-apple text-3xl"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 dark:text-white mb-2">تثبيت التطبيق على آيفون</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
+                لإضافة بوابة القسم كتطبيق على شاشتك الرئيسية بدون متجر:
+            </p>
+            <div class="text-right space-y-3 bg-slate-50 dark:bg-navy-900/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs shrink-0">1</span>
+                    <span>افتح الرابط من متصفح <strong class="text-amber-600 dark:text-amber-400">Safari</strong>.</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs shrink-0">2</span>
+                    <span>اضغط على زر <strong class="text-sky-600 dark:text-sky-400">المشاركة (Share)</strong> أسفل الشاشة <i class="fa-solid fa-arrow-up-from-bracket text-sky-500 mr-1"></i>.</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs shrink-0">3</span>
+                    <span>انزل واختر <strong class="text-emerald-600 dark:text-emerald-400">إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.</span>
+                </div>
+            </div>
+            <button onclick="closeModal('iosInstallModal')" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">فهمت، حسناً</button>
         </div>
     </div>
 
@@ -1636,6 +1726,13 @@
             renderSubjects();
         }
 
+        function getSubjectGradeSystem(sub) {
+            if (sub && (sub.gradeSystem === '30-70' || sub.gradeSystem === '20-80' || sub.gradeSystem === '0-100')) {
+                return sub.gradeSystem;
+            }
+            return sub && sub.hasLab ? '30-70' : '0-100';
+        }
+
         function renderSubjects() {
             const grid = document.getElementById('subjectsGrid');
             if (!grid) return;
@@ -1652,7 +1749,12 @@
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-extrabold" dir="ltr">${sub.code || 'AUTO'}</span>
                             <div class="flex items-center gap-1.5">
-                                ${sub.hasLab ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold"><i class="fa-solid fa-flask ml-1"></i>عملي</span>` : ''}
+                                ${getSubjectGradeSystem(sub) === '30-70'
+                                    ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold"><i class="fa-solid fa-flask ml-1"></i>مخبر 30</span>`
+                                    : getSubjectGradeSystem(sub) === '20-80'
+                                    ? `<span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold"><i class="fa-solid fa-pen-ruler ml-1"></i>عملي 20</span>`
+                                    : `<span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-[11px] font-bold">نظري 100</span>`
+                                }
                                 ${state.isAdmin ? `
                                     <button onclick="openSubjectEditorModal('${sub.id}')" class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white text-xs" title="تعديل"><i class="fa-solid fa-pen"></i></button>
                                     <button onclick="confirmDelete('حذف مادة ${sub.name}؟', () => deleteSubject('${sub.id}'))" class="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500 hover:text-white text-xs" title="حذف"><i class="fa-solid fa-trash"></i></button>
@@ -1748,7 +1850,7 @@
             document.getElementById('editSubjectName').value = sub ? sub.name : '';
             document.getElementById('editSubjectCode').value = sub ? (sub.code || '') : '';
             document.getElementById('editSubjectDesc').value = sub ? (sub.desc || '') : '';
-            document.getElementById('editSubjectHasLab').checked = sub ? !!sub.hasLab : false;
+            document.getElementById('editSubjectGradeSystem').value = sub ? getSubjectGradeSystem(sub) : '30-70';
             openModal('subjectEditorModal');
         }
 
@@ -1766,7 +1868,8 @@
                 name,
                 code: document.getElementById('editSubjectCode').value.trim(),
                 desc: document.getElementById('editSubjectDesc').value.trim(),
-                hasLab: document.getElementById('editSubjectHasLab').checked,
+                gradeSystem: document.getElementById('editSubjectGradeSystem').value,
+                hasLab: document.getElementById('editSubjectGradeSystem').value === '30-70',
                 files: existing?.files || makeDefaultFiles(name)
             };
 
@@ -2585,7 +2688,7 @@
 
         function getSubjectGradeEntry(sub) {
             const saved = state.userGrades[sub.id];
-            const defaultSys = sub.hasLab ? '30-70' : '0-100';
+            const defaultSys = getSubjectGradeSystem(sub);
             if (saved) {
                 return {
                     system: saved.system || defaultSys,
@@ -2633,7 +2736,12 @@
                         <div class="col-span-12 sm:col-span-6 lg:col-span-4">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold" dir="ltr">${sub.code || 'AUTO'}</span>
-                                ${sub.hasLab ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-flask ml-0.5"></i>عملي</span>` : ''}
+                                ${getSubjectGradeSystem(sub) === '30-70'
+                                    ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-flask ml-0.5"></i>مخبر 30</span>`
+                                    : getSubjectGradeSystem(sub) === '20-80'
+                                    ? `<span class="text-[10px] font-bold text-sky-600 dark:text-sky-400"><i class="fa-solid fa-pen-ruler ml-0.5"></i>عملي 20</span>`
+                                    : `<span class="text-[10px] font-bold text-slate-400">نظري 100</span>`
+                                }
                             </div>
                             <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${sub.name}</div>
                         </div>
@@ -2956,9 +3064,115 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeVideoPlayerModal();
-                ['studentAuthModal', 'subjectModal', 'labEditorModal', 'adminLoginModal', 'changeCodeModal', 'submissionsModal', 'subjectEditorModal', 'scheduleEditorModal', 'groupEditorModal', 'softwareEditorModal', 'confirmDeleteModal'].forEach(closeModal);
+                ['iosInstallModal', 'studentAuthModal', 'subjectModal', 'labEditorModal', 'adminLoginModal', 'changeCodeModal', 'submissionsModal', 'subjectEditorModal', 'scheduleEditorModal', 'groupEditorModal', 'softwareEditorModal', 'confirmDeleteModal'].forEach(closeModal);
             }
         });
+
+        /**
+         * =========================================================================
+         * 15. تفعيل تطبيق الويب (PWA) والتثبيت التلقائي لأندرويد وآيفون
+         * =========================================================================
+         */
+        let deferredPwaPrompt = null;
+
+        function isRunningStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function isIosDevice() {
+            return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        }
+
+        function initPwa() {
+            // تسجيل الـ Service Worker لتفعيل التثبيت والتحديث التلقائي
+            if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch((err) => {
+                        console.warn('SW registration warning:', err);
+                    });
+                });
+            }
+
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (!installBtn || isRunningStandalone()) return;
+
+            // على أندرويد والكمبيوتر: إظهار زر التثبيت عند جاهزية المتصفح
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPwaPrompt = e;
+                installBtn.classList.remove('hidden');
+            });
+
+            // إخفاء الزر فور اكتمال التثبيت
+            window.addEventListener('appinstalled', () => {
+                deferredPwaPrompt = null;
+                installBtn.classList.add('hidden');
+                showToast('تم تثبيت التطبيق على جهازك بنجاح!', 'success');
+            });
+
+            // على آيفون (Safari): إظهار زر التثبيت لفتح التعليمات السريعة
+            if (isIosDevice()) {
+                installBtn.classList.remove('hidden');
+            }
+        }
+
+        async function handlePwaInstallClick() {
+            if (deferredPwaPrompt) {
+                deferredPwaPrompt.prompt();
+                const { outcome } = await deferredPwaPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredPwaPrompt = null;
+                    const installBtn = document.getElementById('pwaInstallBtn');
+                    if (installBtn) installBtn.classList.add('hidden');
+                }
+            } else if (isIosDevice()) {
+                openModal('iosInstallModal');
+            } else {
+                showToast('من قائمة المتصفح (⋮) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".', 'info');
+            }
+        }
+
+
+        /**
+         * =========================================================================
+         * 16. الشاشة الترحيبية المتحركة (كتابة الاسم حرفاً حرفاً)
+         * =========================================================================
+         */
+        let splashDismissed = false;
+
+        function dismissSplash() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const el = document.getElementById('splashScreen');
+            if (!el) return;
+            el.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => el.remove(), 700);
+        }
+
+        function initSplashScreen() {
+            const el = document.getElementById('splashScreen');
+            const target = document.getElementById('splashTypedName');
+            if (!el || !target) return;
+
+            const fullText = 'م. ماجد عمر شهاب';
+            let idx = 0;
+
+            const typeNext = () => {
+                if (splashDismissed) return;
+                if (idx < fullText.length) {
+                    target.textContent += fullText[idx];
+                    idx++;
+                    setTimeout(typeNext, 95);
+                } else {
+                    setTimeout(dismissSplash, 950);
+                }
+            };
+
+            setTimeout(typeNext, 250);
+        }
+
+        initSplashScreen();
+        initPwa();
     </script>
 </body>
 </html>
