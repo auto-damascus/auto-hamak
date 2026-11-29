@@ -95,8 +95,15 @@
                     <a href="#contribute" data-page="contribute" onclick="navigateTo('contribute', event)" class="mr-2 px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20 transition-all">شاركنا</a>
                 </nav>
 
-                <!-- أزرار التحكم (الأدمن + الوضع الليلي + قائمة الموبايل) -->
+                <!-- أزرار التحكم (حساب الطالب + الأدمن + الوضع الليلي + قائمة الموبايل) -->
                 <div class="flex items-center gap-2">
+                    <!-- زر تسجيل الدخول بحساب غوغل -->
+                    <div id="navAuthContainer" class="flex items-center">
+                        <button id="navGoogleLoginBtn" onclick="signInWithGoogle()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول بحساب غوغل لحفظ علاماتك">
+                            <i class="fa-brands fa-google text-amber-500"></i>
+                            <span class="hidden sm:inline">دخول</span>
+                        </button>
+                    </div>
                     <button id="adminLockBtn" onclick="handleAdminButtonClick()" title="دخول الإدارة (الأدمن)" aria-label="دخول الإدارة" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                         <i id="adminLockIcon" class="fa-solid fa-lock text-base"></i>
                     </button>
@@ -372,43 +379,73 @@
         </div>
     </section>
 
-    <!-- ==================== 6. قسم حاسبة المعدل التفاعلية ==================== -->
+    <!-- ==================== 6. قسم حاسبة المعدل التفاعلية (مربوطة بمواد القسم + حفظ سحابي) ==================== -->
     <section id="calculator" class="page-section hidden flex-1 py-10 md:py-14 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-10">
-            <span class="text-purple-600 dark:text-purple-400 font-bold text-sm">أداة مساعدة</span>
-            <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-2">حاسبة المعدل الفصلي</h2>
-            <p class="text-slate-500 dark:text-slate-400 mt-2">اختر نظام العلامات لكل مادة (30/70 أو 20/80 أو 100 نظري) وأدخل علاماتك لحساب المجموع والنجاح والمعدل تلقائياً</p>
+        <div class="text-center mb-8">
+            <span class="text-purple-600 dark:text-purple-400 font-bold text-sm">أداة مساعدة ذكية</span>
+            <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mt-2">حاسبة المعدل الفصلي والتراكمي</h2>
+            <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm sm:text-base">مواد القسم مضافة تلقائياً حسب سنتك وفصلك — أدخل علاماتك فقط ليُحسب معدلك وتُحفظ تلقائياً بحسابك.</p>
+        </div>
+
+        <!-- شريط حالة تسجيل الدخول بحساب غوغل -->
+        <div id="calcAuthBanner" class="mb-6 p-4 sm:p-5 rounded-3xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-center sm:text-right">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                    <i class="fa-brands fa-google text-xl"></i>
+                </div>
+                <div>
+                    <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً بحساب غوغل</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">سجّل دخولك لمرة واحدة حتى لا تضيع علاماتك عند تحديث الصفحة أو تغيير الجهاز.</div>
+                </div>
+            </div>
+            <button onclick="signInWithGoogle()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-brands fa-google"></i>
+                <span>تسجيل الدخول بحساب غوغل</span>
+            </button>
         </div>
 
         <div class="bg-white dark:bg-navy-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-5 sm:p-8">
             <!-- ملخص النتائج الفوري -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                <div class="p-5 rounded-2xl bg-gradient-to-br from-navy-900 to-slate-800 text-white text-center shadow-md">
-                    <div class="text-xs text-slate-300 font-semibold mb-1">المعدل العام (%)</div>
-                    <div id="calcAverage" class="text-3xl sm:text-4xl font-black text-amber-400">0.00%</div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-navy-900 to-slate-800 text-white text-center shadow-md">
+                    <div class="text-[11px] sm:text-xs text-slate-300 font-semibold mb-1">المعدل الفصلي (%)</div>
+                    <div id="calcAverage" class="text-2xl sm:text-3xl font-black text-amber-400">0.00%</div>
                 </div>
-                <div class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
-                    <div class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mb-1">المواد الناجحة (≥ 60)</div>
-                    <div id="calcPassedCount" class="text-3xl font-black text-emerald-600 dark:text-emerald-400">0</div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-900 to-indigo-900 text-white text-center shadow-md">
+                    <div class="text-[11px] sm:text-xs text-purple-200 font-semibold mb-1">التراكمي العام (%)</div>
+                    <div id="calcCumulativeAverage" class="text-2xl sm:text-3xl font-black text-purple-300">0.00%</div>
                 </div>
-                <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
-                    <div class="text-xs text-rose-700 dark:text-rose-400 font-semibold mb-1">المواد الراسبة (< 60)</div>
-                    <div id="calcFailedCount" class="text-3xl font-black text-rose-600 dark:text-rose-400">0</div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
+                    <div class="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-semibold mb-1">المواد الناجحة (≥ 60)</div>
+                    <div id="calcPassedCount" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">0</div>
+                </div>
+                <div class="p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
+                    <div class="text-[11px] sm:text-xs text-rose-700 dark:text-rose-400 font-semibold mb-1">المواد الراسبة (&lt; 60)</div>
+                    <div id="calcFailedCount" class="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">0</div>
                 </div>
             </div>
 
-            <!-- قائمة المواد في الحاسبة -->
+            <!-- اختيار السنة والفصل داخل الحاسبة -->
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200 dark:border-slate-700">
+                <div id="calcYearTabs" class="flex flex-wrap justify-center gap-2"></div>
+                <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-slate-700 shrink-0">
+                    <button id="calcSem1Btn" onclick="selectCalcSemester(1)" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-white dark:bg-purple-600 text-slate-900 dark:text-white shadow-sm">الفصل الأول</button>
+                    <button id="calcSem2Btn" onclick="selectCalcSemester(2)" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 dark:text-slate-300">الفصل الثاني</button>
+                </div>
+            </div>
+
+            <!-- قائمة مواد السنة والفصل المختار -->
             <div id="calcRowsContainer" class="space-y-3 mb-6"></div>
 
             <!-- أزرار التحكم بالحاسبة -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                <button onclick="addCalcRow()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-500/20 transition-all">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>إضافة مادة جديدة</span>
-                </button>
-                <button onclick="resetCalculator()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm transition-all">
+                <div id="calcSyncHint" class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-floppy-disk text-emerald-500"></i>
+                    <span>يتم حفظ العلامات تلقائياً فور إدخالها</span>
+                </div>
+                <button onclick="confirmDelete('هل تريد مسح علامات هذا الفصل فقط؟', () => clearCurrentSemesterGrades())" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm transition-all">
                     <i class="fa-solid fa-rotate-right"></i>
-                    <span>إعادة تصفير</span>
+                    <span>تصفير علامات هذا الفصل</span>
                 </button>
             </div>
         </div>
@@ -1088,7 +1125,10 @@
         let cloudApi = {
             ready: false,
             saveDoc: async () => {},
-            removeDoc: async () => {}
+            removeDoc: async () => {},
+            signInGoogle: async () => {},
+            signOutGoogle: async () => {},
+            saveUserGrades: async () => {}
         };
 
         let state = {
@@ -1100,6 +1140,10 @@
             labsYear: 0,
             labsSearch: "",
             scheduleYear: 1,
+            calcYear: 1,
+            calcSemester: 1,
+            user: null,
+            userGrades: {},
             activeSubjectId: null,
             activeModalTab: "lectures",
             subjects: [...DEFAULT_SUBJECTS],
@@ -1143,19 +1187,93 @@
                     db = fsMod.getFirestore(app);
                 }
 
-                // محاولة تسجيل الدخول المجهول بشكل اختياري بدون تعطيل الاتصال بـ Firestore
-                try {
-                    if (initialToken) {
-                        await authMod.signInWithCustomToken(auth, initialToken);
-                    } else {
-                        await authMod.signInAnonymously(auth);
-                    }
-                } catch (authErr) {
-                    console.warn("Firebase Auth skipped (continuing with Firestore):", authErr);
-                }
-
                 const getCol = (c) => fsMod.collection(db, 'artifacts', appId, 'public', 'data', c);
                 const getDocRef = (c, id) => fsMod.doc(db, 'artifacts', appId, 'public', 'data', c, id);
+
+                // دوال تسجيل الدخول والخروج بحساب غوغل
+                const googleProvider = new authMod.GoogleAuthProvider();
+                googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+                cloudApi.signInGoogle = async () => {
+                    try {
+                        await authMod.signInWithPopup(auth, googleProvider);
+                        showToast("تم تسجيل الدخول بحساب غوغل بنجاح!", "success");
+                    } catch (err) {
+                        console.error("Google Sign-In error:", err);
+                        if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+                            try {
+                                await authMod.signInWithRedirect(auth, googleProvider);
+                            } catch (e2) {
+                                showToast("تعذر فتح نافذة تسجيل الدخول — تأكد من السماح بالنوافذ المنبثقة", "warning");
+                            }
+                        } else if (err.code !== 'auth/popup-closed-by-user') {
+                            showToast("تعذر تسجيل الدخول — تأكد من تشغيل الـ VPN وتفعيل Google بـ Firebase", "warning");
+                        }
+                    }
+                };
+
+                cloudApi.signOutGoogle = async () => {
+                    try {
+                        await authMod.signOut(auth);
+                        state.user = null;
+                        updateAuthUI();
+                        showToast("تم تسجيل الخروج من حساب غوغل.", "info");
+                    } catch (err) {
+                        console.error("Sign out error:", err);
+                    }
+                };
+
+                cloudApi.saveUserGrades = async (uid, gradesObj) => {
+                    if (!uid) return;
+                    try {
+                        await fsMod.setDoc(getDocRef('student_grades', uid), {
+                            grades: gradesObj,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    } catch (e) {
+                        console.error("Save grades error:", e);
+                    }
+                };
+
+                // متابعة حالة تسجيل دخول الطالب ومزامنة علاماته فوراً
+                let unsubUserGrades = null;
+                authMod.onAuthStateChanged(auth, async (fbUser) => {
+                    if (unsubUserGrades) { unsubUserGrades(); unsubUserGrades = null; }
+                    if (fbUser && !fbUser.isAnonymous) {
+                        state.user = {
+                            uid: fbUser.uid,
+                            displayName: fbUser.displayName || 'طالب في القسم',
+                            email: fbUser.email || '',
+                            photoURL: fbUser.photoURL || ''
+                        };
+                        updateAuthUI();
+
+                        const gradesRef = getDocRef('student_grades', fbUser.uid);
+                        try {
+                            const snap = await fsMod.getDoc(gradesRef);
+                            if (snap.exists() && snap.data().grades) {
+                                state.userGrades = { ...state.userGrades, ...snap.data().grades };
+                                saveLocalGrades();
+                                renderCalcRows();
+                            } else if (Object.keys(state.userGrades).length > 0) {
+                                await cloudApi.saveUserGrades(fbUser.uid, state.userGrades);
+                            }
+                        } catch (e) {
+                            console.warn("Load grades warning:", e);
+                        }
+
+                        unsubUserGrades = fsMod.onSnapshot(gradesRef, (snap) => {
+                            if (snap.exists() && snap.data().grades) {
+                                state.userGrades = snap.data().grades;
+                                saveLocalGrades();
+                                renderCalcRows();
+                            }
+                        }, () => {});
+                    } else {
+                        state.user = null;
+                        updateAuthUI();
+                    }
+                });
 
                 cloudApi.ready = true;
                 cloudApi.saveDoc = async (c, id, data, opts) => {
@@ -1200,6 +1318,7 @@
                     saveLocalState();
                     renderHeroYears();
                     renderSubjects();
+                    renderCalcRows();
                     if (state.activeSubjectId) renderModalFiles();
                 }, () => {});
 
@@ -1247,6 +1366,7 @@
          */
         document.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
+            loadLocalGrades();
             initTheme();
             initMobileMenu();
             initGlobalSearch();
@@ -1268,7 +1388,9 @@
             renderScheduleTable();
             renderGroups();
             renderSoftware();
+            renderCalcYearTabs();
             renderCalcRows();
+            updateAuthUI();
             updateSubmissionsBadge();
             updateAdminUI();
         }
@@ -1702,6 +1824,7 @@
             saveLocalState();
             renderHeroYears();
             renderSubjects();
+            renderCalcRows();
 
             if (cloudApi.ready) await cloudApi.saveDoc('subjects', id, data);
             closeModal('subjectEditorModal');
@@ -1713,6 +1836,7 @@
             saveLocalState();
             renderHeroYears();
             renderSubjects();
+            renderCalcRows();
             if (cloudApi.ready) await cloudApi.removeDoc('subjects', id);
             showToast("تم حذف المادة بنجاح", "success");
         }
@@ -2284,39 +2408,221 @@
 
         /**
          * =========================================================================
-         * 12. حاسبة المعدل التفاعلية (نظام جامعة دمشق: 30/70 و 20/80 و 100 نظري)
+         * 12. تسجيل الدخول بحساب غوغل + حاسبة المعدل المربوطة بمواد القسم
          * =========================================================================
          */
+        const GRADES_STORAGE_KEY = 'damascus_auto_grades_v1';
+        let gradesSaveTimer = null;
+
+        function saveLocalGrades() {
+            try {
+                localStorage.setItem(GRADES_STORAGE_KEY, JSON.stringify(state.userGrades || {}));
+            } catch (e) {}
+        }
+
+        function loadLocalGrades() {
+            try {
+                const raw = localStorage.getItem(GRADES_STORAGE_KEY);
+                if (raw) state.userGrades = JSON.parse(raw) || {};
+            } catch (e) {
+                state.userGrades = {};
+            }
+        }
+
+        function signInWithGoogle() {
+            if (!cloudApi.ready) {
+                showToast("جاري الاتصال بالسحابة... تأكد من فتح الموقع من الرابط وتشغيل الـ VPN", "warning");
+                return;
+            }
+            cloudApi.signInGoogle();
+        }
+
+        function signOutFromGoogle() {
+            if (cloudApi.ready) cloudApi.signOutGoogle();
+        }
+
+        function updateAuthUI() {
+            const navContainer = document.getElementById('navAuthContainer');
+            const banner = document.getElementById('calcAuthBanner');
+            const syncHint = document.getElementById('calcSyncHint');
+
+            if (state.user) {
+                const firstName = (state.user.displayName || 'طالب').split(' ')[0];
+                const avatar = state.user.photoURL
+                    ? `<img src="${state.user.photoURL}" alt="${firstName}" class="w-6 h-6 rounded-full object-cover border border-amber-400">`
+                    : `<span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-black flex items-center justify-center">${firstName[0]}</span>`;
+
+                if (navContainer) {
+                    navContainer.innerHTML = `
+                        <button onclick="navigateTo('calculator')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-extrabold flex items-center gap-1.5 hover:bg-emerald-500/20 transition-all" title="${state.user.email}">
+                            ${avatar}
+                            <span class="hidden sm:inline max-w-[90px] truncate">${firstName}</span>
+                        </button>
+                    `;
+                }
+
+                if (banner) {
+                    banner.innerHTML = `
+                        <div class="flex items-center gap-3 text-center sm:text-right">
+                            ${state.user.photoURL
+                                ? `<img src="${state.user.photoURL}" alt="${state.user.displayName}" class="w-11 h-11 rounded-2xl object-cover border-2 border-emerald-500 shrink-0">`
+                                : `<div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-check text-xl"></i></div>`
+                            }
+                            <div>
+                                <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center justify-center sm:justify-start gap-2">
+                                    <span>مرحباً ${state.user.displayName}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">متصل بالسحابة</span>
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">علاماتك محفوظة تلقائياً على حسابك (${state.user.email}) ولن تُحذف عند التحديث.</div>
+                            </div>
+                        </div>
+                        <button onclick="signOutFromGoogle()" class="shrink-0 w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>تسجيل خروج</span>
+                        </button>
+                    `;
+                }
+
+                if (syncHint) {
+                    syncHint.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-500"></i><span>محفوظ سحابياً على حسابك في غوغل</span>`;
+                }
+            } else {
+                if (navContainer) {
+                    navContainer.innerHTML = `
+                        <button id="navGoogleLoginBtn" onclick="signInWithGoogle()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول بحساب غوغل لحفظ علاماتك">
+                            <i class="fa-brands fa-google text-amber-500"></i>
+                            <span class="hidden sm:inline">دخول</span>
+                        </button>
+                    `;
+                }
+
+                if (banner) {
+                    banner.innerHTML = `
+                        <div class="flex items-center gap-3 text-center sm:text-right">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                <i class="fa-brands fa-google text-xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً بحساب غوغل</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">سجّل دخولك لمرة واحدة حتى لا تضيع علاماتك عند تحديث الصفحة أو تغيير الجهاز.</div>
+                            </div>
+                        </div>
+                        <button onclick="signInWithGoogle()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
+                            <i class="fa-brands fa-google"></i>
+                            <span>تسجيل الدخول بحساب غوغل</span>
+                        </button>
+                    `;
+                }
+
+                if (syncHint) {
+                    syncHint.innerHTML = `<i class="fa-solid fa-floppy-disk text-amber-500"></i><span>محفوظ محلياً على جهازك — سجّل دخول غوغل للحفظ السحابي</span>`;
+                }
+            }
+        }
+
         function getCalcSystemLimits(system) {
             if (system === '20-80') return { maxP: 20, maxT: 80, hasPractical: true };
             if (system === '0-100') return { maxP: 0, maxT: 100, hasPractical: false };
             return { maxP: 30, maxT: 70, hasPractical: true };
         }
 
+        function renderCalcYearTabs() {
+            const container = document.getElementById('calcYearTabs');
+            if (!container) return;
+            container.innerHTML = YEARS.map(y => {
+                const isActive = y.id === state.calcYear;
+                return `
+                    <button onclick="selectCalcYear(${y.id})" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+                        isActive
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/25'
+                        : 'bg-slate-100 dark:bg-navy-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-purple-500'
+                    }">${y.short}</button>
+                `;
+            }).join('');
+        }
+
+        function selectCalcYear(yearId) {
+            state.calcYear = yearId;
+            renderCalcYearTabs();
+            renderCalcRows();
+        }
+
+        function selectCalcSemester(sem) {
+            state.calcSemester = sem;
+            const s1 = document.getElementById('calcSem1Btn');
+            const s2 = document.getElementById('calcSem2Btn');
+            if (s1 && s2) {
+                s1.className = sem === 1
+                    ? "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-white dark:bg-purple-600 text-slate-900 dark:text-white shadow-sm"
+                    : "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 dark:text-slate-300";
+                s2.className = sem === 2
+                    ? "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-white dark:bg-purple-600 text-slate-900 dark:text-white shadow-sm"
+                    : "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 dark:text-slate-300";
+            }
+            renderCalcRows();
+        }
+
+        function getSubjectGradeEntry(sub) {
+            const saved = state.userGrades[sub.id];
+            const defaultSys = sub.hasLab ? '30-70' : '0-100';
+            if (saved) {
+                return {
+                    system: saved.system || defaultSys,
+                    practical: saved.practical !== undefined ? saved.practical : '',
+                    theory: saved.theory !== undefined ? saved.theory : ''
+                };
+            }
+            return { system: defaultSys, practical: '', theory: '' };
+        }
+
+        function hasEnteredGrade(entry) {
+            const { hasPractical } = getCalcSystemLimits(entry.system);
+            const hasP = hasPractical && entry.practical !== '' && entry.practical !== null && entry.practical !== undefined;
+            const hasT = entry.theory !== '' && entry.theory !== null && entry.theory !== undefined;
+            return hasP || hasT;
+        }
+
         function renderCalcRows() {
             const container = document.getElementById('calcRowsContainer');
             if (!container) return;
-            container.innerHTML = calcRows.map(row => {
-                const sys = row.system || '30-70';
-                const { maxP, maxT, hasPractical } = getCalcSystemLimits(sys);
-                const pVal = hasPractical ? (Number(row.practical) || 0) : 0;
-                const tVal = Number(row.theory) || 0;
+
+            const subjects = state.subjects.filter(s => Number(s.year) === state.calcYear && Number(s.semester) === state.calcSemester);
+
+            if (subjects.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 font-bold text-sm">لا توجد مواد مضافة لهذه السنة والفصل حالياً.</div>`;
+                recalculateSummary();
+                return;
+            }
+
+            container.innerHTML = subjects.map(sub => {
+                const entry = getSubjectGradeEntry(sub);
+                const { maxP, maxT, hasPractical } = getCalcSystemLimits(entry.system);
+                const entered = hasEnteredGrade(entry);
+                const pVal = hasPractical ? (Number(entry.practical) || 0) : 0;
+                const tVal = Number(entry.theory) || 0;
                 const total = pVal + tVal;
                 const isPassed = total >= 60;
 
+                const badgeHtml = !entered
+                    ? `<span id="rowBadge-${sub.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300">—</span>`
+                    : `<span id="rowBadge-${sub.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">${isPassed ? 'ناجح' : 'راسب'}</span>`;
+
                 return `
                     <div class="grid grid-cols-12 gap-3 items-end p-4 rounded-2xl bg-slate-50 dark:bg-navy-900/60 border border-slate-200 dark:border-slate-700">
-                        <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                            <label class="block text-[11px] text-slate-400 font-bold mb-1">اسم المادة</label>
-                            <input type="text" value="${row.name}" oninput="updateCalcRow(${row.id}, 'name', this.value)" placeholder="اسم المادة" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:border-amber-500 focus:outline-none">
+                        <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold" dir="ltr">${sub.code || 'AUTO'}</span>
+                                ${sub.hasLab ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-flask ml-0.5"></i>عملي</span>` : ''}
+                            </div>
+                            <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${sub.name}</div>
                         </div>
 
-                        <div class="col-span-12 sm:col-span-6 lg:col-span-3">
-                            <label class="block text-[11px] text-slate-400 font-bold mb-1">نظام العلامات</label>
-                            <select onchange="updateCalcRow(${row.id}, 'system', this.value)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 focus:border-amber-500 focus:outline-none">
-                                <option value="30-70" ${sys === '30-70' ? 'selected' : ''}>عملي 30 / نظري 70</option>
-                                <option value="20-80" ${sys === '20-80' ? 'selected' : ''}>عملي 20 / نظري 80</option>
-                                <option value="0-100" ${sys === '0-100' ? 'selected' : ''}>نظري فقط من 100</option>
+                        <div class="col-span-12 sm:col-span-6 lg:col-span-2">
+                            <label class="block text-[11px] text-slate-400 font-bold mb-1">النظام</label>
+                            <select onchange="updateSubjectGrade('${sub.id}', 'system', this.value)" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-purple-500 focus:outline-none">
+                                <option value="30-70" ${entry.system === '30-70' ? 'selected' : ''}>30 / 70</option>
+                                <option value="20-80" ${entry.system === '20-80' ? 'selected' : ''}>20 / 80</option>
+                                <option value="0-100" ${entry.system === '0-100' ? 'selected' : ''}>100 نظري</option>
                             </select>
                         </div>
 
@@ -2324,16 +2630,15 @@
                             <label class="block text-[11px] text-slate-400 font-bold mb-1">${hasPractical ? `العملي (0-${maxP})` : 'بدون عملي'}</label>
                             <input
                                 type="number"
-                                id="calcP-${row.id}"
                                 min="0"
                                 max="${maxP}"
-                                value="${hasPractical ? row.practical : ''}"
+                                value="${hasPractical ? entry.practical : ''}"
                                 placeholder="${hasPractical ? `0-${maxP}` : '—'}"
                                 ${hasPractical ? '' : 'disabled'}
-                                oninput="updateCalcRow(${row.id}, 'practical', this.value, this)"
-                                class="w-full px-3 py-2.5 rounded-xl border text-sm font-bold text-center focus:outline-none transition-colors ${
+                                oninput="updateSubjectGrade('${sub.id}', 'practical', this.value, this)"
+                                class="w-full px-3 py-2 rounded-xl border text-sm font-bold text-center focus:outline-none transition-colors ${
                                     hasPractical
-                                    ? 'bg-white dark:bg-navy-800 border-slate-200 dark:border-slate-700 focus:border-amber-500'
+                                    ? 'bg-white dark:bg-navy-800 border-slate-200 dark:border-slate-700 focus:border-purple-500'
                                     : 'bg-slate-200/70 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed'
                                 }"
                             >
@@ -2343,123 +2648,143 @@
                             <label class="block text-[11px] text-slate-400 font-bold mb-1">النظري (0-${maxT})</label>
                             <input
                                 type="number"
-                                id="calcT-${row.id}"
                                 min="0"
                                 max="${maxT}"
-                                value="${row.theory}"
+                                value="${entry.theory}"
                                 placeholder="0-${maxT}"
-                                oninput="updateCalcRow(${row.id}, 'theory', this.value, this)"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center focus:border-amber-500 focus:outline-none"
+                                oninput="updateSubjectGrade('${sub.id}', 'theory', this.value, this)"
+                                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center focus:border-purple-500 focus:outline-none"
                             >
                         </div>
 
                         <div class="col-span-12 sm:col-span-4 lg:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0">
-                            <div class="flex items-center gap-2">
-                                <span id="rowTotal-${row.id}" class="text-base font-black text-slate-900 dark:text-white">${total}</span>
-                                <span id="rowBadge-${row.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
-                                    ${isPassed ? 'ناجح' : 'راسب'}
-                                </span>
-                            </div>
-                            <button onclick="removeCalcRow(${row.id})" aria-label="حذف المادة" class="p-2.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
+                            <span id="rowTotal-${sub.id}" class="text-base font-black text-slate-900 dark:text-white">${entered ? total : '—'}</span>
+                            ${badgeHtml}
                         </div>
                     </div>
                 `;
             }).join('');
+
             recalculateSummary();
         }
 
-        function updateCalcRow(id, field, value, inputEl = null) {
-            const row = calcRows.find(r => r.id === id);
-            if (!row) return;
+        function persistGradesDebounced() {
+            saveLocalGrades();
+            if (state.user && cloudApi.ready) {
+                clearTimeout(gradesSaveTimer);
+                gradesSaveTimer = setTimeout(() => {
+                    cloudApi.saveUserGrades(state.user.uid, state.userGrades);
+                }, 600);
+            }
+        }
+
+        function updateSubjectGrade(subId, field, value, inputEl = null) {
+            const sub = state.subjects.find(s => s.id === subId);
+            if (!sub) return;
+            const entry = getSubjectGradeEntry(sub);
 
             if (field === 'system') {
-                row.system = value;
+                entry.system = value;
                 const { maxP, maxT, hasPractical } = getCalcSystemLimits(value);
                 if (!hasPractical) {
-                    row.practical = 0;
-                } else if (row.practical !== '' && Number(row.practical) > maxP) {
-                    row.practical = maxP;
+                    entry.practical = '';
+                } else if (entry.practical !== '' && Number(entry.practical) > maxP) {
+                    entry.practical = maxP;
                 }
-                if (row.theory !== '' && Number(row.theory) > maxT) {
-                    row.theory = maxT;
+                if (entry.theory !== '' && Number(entry.theory) > maxT) {
+                    entry.theory = maxT;
                 }
+                state.userGrades[subId] = entry;
+                persistGradesDebounced();
                 renderCalcRows();
                 return;
             }
 
-            const { maxP, maxT, hasPractical } = getCalcSystemLimits(row.system || '30-70');
+            const { maxP, maxT, hasPractical } = getCalcSystemLimits(entry.system);
 
             if (field === 'practical') {
                 if (value === '') {
-                    row.practical = '';
+                    entry.practical = '';
                 } else {
                     const clamped = Math.min(maxP, Math.max(0, Number(value)));
-                    row.practical = clamped;
+                    entry.practical = clamped;
                     if (inputEl && Number(value) !== clamped) inputEl.value = clamped;
                 }
             } else if (field === 'theory') {
                 if (value === '') {
-                    row.theory = '';
+                    entry.theory = '';
                 } else {
                     const clamped = Math.min(maxT, Math.max(0, Number(value)));
-                    row.theory = clamped;
+                    entry.theory = clamped;
                     if (inputEl && Number(value) !== clamped) inputEl.value = clamped;
                 }
-            } else {
-                row.name = value;
             }
 
-            const total = (hasPractical ? (Number(row.practical) || 0) : 0) + (Number(row.theory) || 0);
+            state.userGrades[subId] = entry;
+            persistGradesDebounced();
+
+            const entered = hasEnteredGrade(entry);
+            const total = (hasPractical ? (Number(entry.practical) || 0) : 0) + (Number(entry.theory) || 0);
             const isPassed = total >= 60;
-            const totalEl = document.getElementById(`rowTotal-${id}`);
-            const badgeEl = document.getElementById(`rowBadge-${id}`);
+            const totalEl = document.getElementById(`rowTotal-${subId}`);
+            const badgeEl = document.getElementById(`rowBadge-${subId}`);
             if (totalEl && badgeEl) {
-                totalEl.textContent = total;
-                badgeEl.textContent = isPassed ? 'ناجح' : 'راسب';
-                badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+                totalEl.textContent = entered ? total : '—';
+                if (!entered) {
+                    badgeEl.textContent = '—';
+                    badgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                } else {
+                    badgeEl.textContent = isPassed ? 'ناجح' : 'راسب';
+                    badgeEl.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${isPassed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`;
+                }
             }
             recalculateSummary();
         }
 
-        function addCalcRow() {
-            const nextId = calcRows.length > 0 ? Math.max(...calcRows.map(r => r.id)) + 1 : 1;
-            calcRows.push({ id: nextId, name: `مادة ${calcRows.length + 1}`, system: "30-70", practical: 20, theory: 40 });
+        function clearCurrentSemesterGrades() {
+            const subjects = state.subjects.filter(s => Number(s.year) === state.calcYear && Number(s.semester) === state.calcSemester);
+            subjects.forEach(s => delete state.userGrades[s.id]);
+            persistGradesDebounced();
             renderCalcRows();
-        }
-
-        function removeCalcRow(id) {
-            if (calcRows.length <= 1) {
-                showToast('يجب أن تحتوي الحاسبة على مادة واحدة على الأقل.', 'warning');
-                return;
-            }
-            calcRows = calcRows.filter(r => r.id !== id);
-            renderCalcRows();
-        }
-
-        function resetCalculator() {
-            calcRows = [
-                { id: 1, name: "مادة 1", system: "30-70", practical: 0, theory: 0 },
-                { id: 2, name: "مادة 2", system: "20-80", practical: 0, theory: 0 }
-            ];
-            renderCalcRows();
-            showToast('تم تصفير الحاسبة بنجاح.', 'info');
+            showToast('تم تصفير علامات هذا الفصل بنجاح.', 'info');
         }
 
         function recalculateSummary() {
-            if (calcRows.length === 0) return;
-            let sum = 0, passed = 0, failed = 0;
-            calcRows.forEach(r => {
-                const { hasPractical } = getCalcSystemLimits(r.system || '30-70');
-                const t = (hasPractical ? (Number(r.practical) || 0) : 0) + (Number(r.theory) || 0);
-                sum += t;
+            // 1. المعدل الفصلي للمواد المعروضة حالياً
+            const currentSubs = state.subjects.filter(s => Number(s.year) === state.calcYear && Number(s.semester) === state.calcSemester);
+            let semSum = 0, semCount = 0, passed = 0, failed = 0;
+
+            currentSubs.forEach(sub => {
+                const entry = getSubjectGradeEntry(sub);
+                if (!hasEnteredGrade(entry)) return;
+                const { hasPractical } = getCalcSystemLimits(entry.system);
+                const t = (hasPractical ? (Number(entry.practical) || 0) : 0) + (Number(entry.theory) || 0);
+                semSum += t;
+                semCount++;
                 if (t >= 60) passed++;
                 else failed++;
             });
-            document.getElementById('calcAverage').textContent = `${(sum / calcRows.length).toFixed(2)}%`;
-            document.getElementById('calcPassedCount').textContent = passed;
-            document.getElementById('calcFailedCount').textContent = failed;
+
+            // 2. المعدل التراكمي العام لكل المواد التي أدخل الطالب علامتها عبر جميع السنوات
+            let cumSum = 0, cumCount = 0;
+            state.subjects.forEach(sub => {
+                const entry = getSubjectGradeEntry(sub);
+                if (!hasEnteredGrade(entry)) return;
+                const { hasPractical } = getCalcSystemLimits(entry.system);
+                const t = (hasPractical ? (Number(entry.practical) || 0) : 0) + (Number(entry.theory) || 0);
+                cumSum += t;
+                cumCount++;
+            });
+
+            const avgEl = document.getElementById('calcAverage');
+            const cumEl = document.getElementById('calcCumulativeAverage');
+            const passEl = document.getElementById('calcPassedCount');
+            const failEl = document.getElementById('calcFailedCount');
+
+            if (avgEl) avgEl.textContent = semCount > 0 ? `${(semSum / semCount).toFixed(2)}%` : '0.00%';
+            if (cumEl) cumEl.textContent = cumCount > 0 ? `${(cumSum / cumCount).toFixed(2)}%` : '0.00%';
+            if (passEl) passEl.textContent = passed;
+            if (failEl) failEl.textContent = failed;
         }
 
         /**
