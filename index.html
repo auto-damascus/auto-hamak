@@ -13,6 +13,9 @@
     <!-- مكتبة أيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     
+    <!-- مكتبة Supabase للاتصال السحابي بدون VPN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- مكتبة Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -97,10 +100,10 @@
 
                 <!-- أزرار التحكم (حساب الطالب + الأدمن + الوضع الليلي + قائمة الموبايل) -->
                 <div class="flex items-center gap-2">
-                    <!-- زر تسجيل الدخول بحساب غوغل -->
+                    <!-- زر تسجيل الدخول السحابي (بدون VPN) -->
                     <div id="navAuthContainer" class="flex items-center">
-                        <button id="navGoogleLoginBtn" onclick="signInWithGoogle()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول بحساب غوغل لحفظ علاماتك">
-                            <i class="fa-brands fa-google text-amber-500"></i>
+                        <button id="navAuthBtn" onclick="openStudentAuthModal()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول لحفظ علاماتك سحابياً بدون VPN">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-500"></i>
                             <span class="hidden sm:inline">دخول</span>
                         </button>
                     </div>
@@ -387,20 +390,20 @@
             <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm sm:text-base">مواد القسم مضافة تلقائياً حسب سنتك وفصلك — أدخل علاماتك فقط ليُحسب معدلك وتُحفظ تلقائياً بحسابك.</p>
         </div>
 
-        <!-- شريط حالة تسجيل الدخول بحساب غوغل -->
+        <!-- شريط حالة تسجيل الدخول السحابي (Supabase بدون VPN) -->
         <div id="calcAuthBanner" class="mb-6 p-4 sm:p-5 rounded-3xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-center sm:text-right">
                 <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                    <i class="fa-brands fa-google text-xl"></i>
+                    <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
                 </div>
                 <div>
-                    <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً بحساب غوغل</div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">سجّل دخولك لمرة واحدة حتى لا تضيع علاماتك عند تحديث الصفحة أو تغيير الجهاز.</div>
+                    <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً (يعمل بدون VPN)</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">أنشئ حساباً أو سجّل دخولك لمرة واحدة حتى لا تضيع علاماتك عند تحديث الصفحة أو تغيير الجهاز.</div>
                 </div>
             </div>
-            <button onclick="signInWithGoogle()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
-                <i class="fa-brands fa-google"></i>
-                <span>تسجيل الدخول بحساب غوغل</span>
+            <button onclick="openStudentAuthModal()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>تسجيل الدخول / حساب جديد</span>
             </button>
         </div>
 
@@ -687,6 +690,44 @@
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">حفظ الفيديو</button>
                     <button type="button" onclick="closeModal('labEditorModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تسجيل دخول / إنشاء حساب الطالب (Supabase بدون VPN) ==================== -->
+    <div id="studentAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-navy-800 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                    <i class="fa-solid fa-user-graduate text-2xl"></i>
+                </div>
+                <h3 id="studentAuthTitle" class="text-xl font-black text-slate-900 dark:text-white">حساب الطالب السحابي</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">لحفظ علاماتك ومعدلك تلقائياً على جميع أجهزتك بدون VPN</p>
+            </div>
+
+            <!-- التبديل بين تسجيل الدخول وإنشاء حساب -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-navy-900 mb-5">
+                <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm transition-all">تسجيل الدخول</button>
+                <button type="button" id="authTabSignup" onclick="switchAuthMode('signup')" class="py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 transition-all">إنشاء حساب جديد</button>
+            </div>
+
+            <form onsubmit="handleStudentAuthSubmit(event)" class="space-y-3.5">
+                <div id="authNameWrap" class="hidden">
+                    <label class="block text-xs font-bold mb-1">اسم الطالب</label>
+                    <input type="text" id="authNameInput" placeholder="مثال: ماجد شهاب" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">البريد الإلكتروني *</label>
+                    <input type="email" id="authEmailInput" required placeholder="name@example.com" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-left focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">كلمة المرور * (6 أحرف على الأقل)</label>
+                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-left focus:border-amber-500 focus:outline-none">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" id="authSubmitBtn" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all">تسجيل الدخول</button>
+                    <button type="button" onclick="closeModal('studentAuthModal')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
                 </div>
             </form>
         </div>
@@ -1108,27 +1149,20 @@
 
         /**
          * =========================================================================
-         * 3. حالة التطبيق وإعدادات Firebase الاختيارية
+         * 3. حالة التطبيق وإعدادات Supabase السحابية (تعمل بدون VPN)
          * =========================================================================
-         * لتفعيل الحفظ السحابي على GitHub/Netlify، الصق كود firebaseConfig الخاص بك
-         * مكان القيمة null أدناه:
          */
-         const CUSTOM_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyA7_ttbEwzbD-yiB3XevgLvthJFuLvvVeM",
-  authDomain: "auto-eb039.firebaseapp.com",
-  projectId: "auto-eb039",
-  storageBucket: "auto-eb039.firebasestorage.app",
-  messagingSenderId: "197742646828",
-  appId: "1:197742646828:web:c1500fa447036cf4ee2389"
-}; 
+        const SUPABASE_URL = "https://shnjyxnltsvazvrixcft.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_0wGS1CvPQWcxktwU7fxf6A_LchDURDN";
+
+        let supabaseClient = null;
+        let authMode = 'login';
 
         let cloudApi = {
             ready: false,
-            saveDoc: async () => {},
-            removeDoc: async () => {},
-            signInGoogle: async () => {},
-            signOutGoogle: async () => {},
-            saveUserGrades: async () => {}
+            saveCollection: async () => {},
+            saveUserGrades: async () => {},
+            signOut: async () => {}
         };
 
         let state = {
@@ -1154,208 +1188,126 @@
             submissions: []
         };
 
-        // بيانات حاسبة المعدل (تدعم 30/70 و 20/80 و 100 نظري)
-        let calcRows = [
-            { id: 1, name: "مادة 1", system: "30-70", practical: 25, theory: 50 },
-            { id: 2, name: "مادة 2", system: "20-80", practical: 16, theory: 60 },
-            { id: 3, name: "مادة 3", system: "0-100", practical: 0, theory: 75 }
-        ];
-
         /**
-         * تحميل Firebase بشكل اختياري ومعزول تماماً (لا يؤثر أبداً على عمل الموقع محلياً)
+         * تهيئة Supabase ومزامنة بيانات الموقع وعلامات الطالب بدون الحاجة لـ VPN
          */
         async function initCloudOptional() {
             try {
-                if (window.location.protocol === 'file:') return;
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'damascus-auto-portal';
-                const fbConfig = CUSTOM_FIREBASE_CONFIG || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
-                const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-                if (!fbConfig) return;
+                if (!window.supabase || typeof window.supabase.createClient !== 'function') return;
 
-                const [appMod, authMod, fsMod] = await Promise.all([
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                ]);
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                cloudApi.ready = true;
 
-                const app = appMod.initializeApp(fbConfig);
-                const auth = authMod.getAuth(app);
-                let db;
-                try {
-                    db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-                } catch (e) {
-                    db = fsMod.getFirestore(app);
-                }
-
-                const getCol = (c) => fsMod.collection(db, 'artifacts', appId, 'public', 'data', c);
-                const getDocRef = (c, id) => fsMod.doc(db, 'artifacts', appId, 'public', 'data', c, id);
-
-                // دوال تسجيل الدخول والخروج بحساب غوغل
-                const googleProvider = new authMod.GoogleAuthProvider();
-                googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-                cloudApi.signInGoogle = async () => {
+                // دالة حفظ أي قسم في جدول portal_data
+                cloudApi.saveCollection = async (key, content) => {
+                    if (!supabaseClient) return;
                     try {
-                        await authMod.signInWithPopup(auth, googleProvider);
-                        showToast("تم تسجيل الدخول بحساب غوغل بنجاح!", "success");
-                    } catch (err) {
-                        console.error("Google Sign-In error:", err);
-                        if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
-                            try {
-                                await authMod.signInWithRedirect(auth, googleProvider);
-                            } catch (e2) {
-                                showToast("تعذر فتح نافذة تسجيل الدخول — تأكد من السماح بالنوافذ المنبثقة", "warning");
+                        const { error } = await supabaseClient
+                            .from('portal_data')
+                            .upsert({ id: key, content, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+                        if (error) {
+                            console.warn("Supabase saveCollection warning:", error.message);
+                            if (error.code === '42501') {
+                                showToast("تم الحفظ محلياً — سجّل دخولك لحسابك لتحديث السحابة للجميع", "info");
                             }
-                        } else if (err.code !== 'auth/popup-closed-by-user') {
-                            showToast("تعذر تسجيل الدخول — تأكد من تشغيل الـ VPN وتفعيل Google بـ Firebase", "warning");
                         }
+                    } catch (e) {
+                        console.error("Supabase saveCollection error:", e);
                     }
                 };
 
-                cloudApi.signOutGoogle = async () => {
+                // دالة حفظ علامات الطالب في جدول user_grades
+                cloudApi.saveUserGrades = async (uid, gradesObj) => {
+                    if (!supabaseClient || !uid) return;
                     try {
-                        await authMod.signOut(auth);
+                        const { error } = await supabaseClient
+                            .from('user_grades')
+                            .upsert({
+                                user_id: uid,
+                                grades_data: gradesObj,
+                                updated_at: new Date().toISOString()
+                            }, { onConflict: 'user_id' });
+                        if (error) console.error("Save grades error:", error.message);
+                    } catch (e) {
+                        console.error("Save grades exception:", e);
+                    }
+                };
+
+                cloudApi.signOut = async () => {
+                    if (!supabaseClient) return;
+                    try {
+                        await supabaseClient.auth.signOut();
                         state.user = null;
                         updateAuthUI();
-                        showToast("تم تسجيل الخروج من حساب غوغل.", "info");
-                    } catch (err) {
-                        console.error("Sign out error:", err);
-                    }
-                };
-
-                cloudApi.saveUserGrades = async (uid, gradesObj) => {
-                    if (!uid) return;
-                    try {
-                        await fsMod.setDoc(getDocRef('student_grades', uid), {
-                            grades: gradesObj,
-                            updatedAt: Date.now()
-                        }, { merge: true });
+                        showToast("تم تسجيل الخروج بنجاح.", "info");
                     } catch (e) {
-                        console.error("Save grades error:", e);
+                        console.error("Sign out error:", e);
                     }
                 };
 
-                // متابعة حالة تسجيل دخول الطالب ومزامنة علاماته فوراً
-                let unsubUserGrades = null;
-                authMod.onAuthStateChanged(auth, async (fbUser) => {
-                    if (unsubUserGrades) { unsubUserGrades(); unsubUserGrades = null; }
-                    if (fbUser && !fbUser.isAnonymous) {
+                // دالة تحميل علامات الطالب من السحابة عند تسجيل الدخول
+                const syncUserFromSession = async (session) => {
+                    const u = session?.user;
+                    if (u) {
                         state.user = {
-                            uid: fbUser.uid,
-                            displayName: fbUser.displayName || 'طالب في القسم',
-                            email: fbUser.email || '',
-                            photoURL: fbUser.photoURL || ''
+                            uid: u.id,
+                            displayName: u.user_metadata?.full_name || (u.email ? u.email.split('@')[0] : 'طالب في القسم'),
+                            email: u.email || '',
+                            photoURL: ''
                         };
                         updateAuthUI();
 
-                        const gradesRef = getDocRef('student_grades', fbUser.uid);
                         try {
-                            const snap = await fsMod.getDoc(gradesRef);
-                            if (snap.exists() && snap.data().grades) {
-                                state.userGrades = { ...state.userGrades, ...snap.data().grades };
+                            const { data, error } = await supabaseClient
+                                .from('user_grades')
+                                .select('grades_data')
+                                .eq('user_id', u.id)
+                                .maybeSingle();
+
+                            if (!error && data && data.grades_data && Object.keys(data.grades_data).length > 0) {
+                                state.userGrades = { ...state.userGrades, ...data.grades_data };
                                 saveLocalGrades();
                                 renderCalcRows();
                             } else if (Object.keys(state.userGrades).length > 0) {
-                                await cloudApi.saveUserGrades(fbUser.uid, state.userGrades);
+                                await cloudApi.saveUserGrades(u.id, state.userGrades);
                             }
                         } catch (e) {
                             console.warn("Load grades warning:", e);
                         }
-
-                        unsubUserGrades = fsMod.onSnapshot(gradesRef, (snap) => {
-                            if (snap.exists() && snap.data().grades) {
-                                state.userGrades = snap.data().grades;
-                                saveLocalGrades();
-                                renderCalcRows();
-                            }
-                        }, () => {});
                     } else {
                         state.user = null;
                         updateAuthUI();
                     }
+                };
+
+                // فحص الجلسة الحالية ومتابعة تغيّر حالة الدخول
+                const { data: sessionData } = await supabaseClient.auth.getSession();
+                await syncUserFromSession(sessionData?.session);
+
+                supabaseClient.auth.onAuthStateChange((_event, session) => {
+                    syncUserFromSession(session);
                 });
 
-                cloudApi.ready = true;
-                cloudApi.saveDoc = async (c, id, data, opts) => {
-                    try {
-                        await fsMod.setDoc(getDocRef(c, id), data, opts || {});
-                    } catch (e) {
-                        console.error("Firestore save error:", e);
-                        showToast("تعذر الحفظ السحابي — تأكد من اتصال الإنترنت أو الـ VPN", "warning");
-                    }
-                };
-                cloudApi.removeDoc = async (c, id) => {
-                    try {
-                        await fsMod.deleteDoc(getDocRef(c, id));
-                    } catch (e) {
-                        console.error("Firestore delete error:", e);
-                        showToast("تعذر الحذف السحابي — تأكد من اتصال الإنترنت أو الـ VPN", "warning");
-                    }
-                };
+                // تحميل بيانات الموقع العامة من جدول portal_data
+                const { data: portalRows, error: portalErr } = await supabaseClient
+                    .from('portal_data')
+                    .select('id, content');
 
-                const configRef = getDocRef('portal_config', 'main');
-                const configSnap = await fsMod.getDoc(configRef);
-                if (!configSnap.exists()) {
-                    await fsMod.setDoc(configRef, { secretCode: state.secretCode, seeded: true });
-                    await Promise.all([
-                        ...state.subjects.map(s => fsMod.setDoc(getDocRef('subjects', s.id), s)),
-                        ...state.labs.map(l => fsMod.setDoc(getDocRef('labs', l.id), l)),
-                        ...state.schedules.map(sc => fsMod.setDoc(getDocRef('schedules', sc.id), sc)),
-                        ...state.groups.map(g => fsMod.setDoc(getDocRef('groups', g.id), g)),
-                        ...state.software.map(sw => fsMod.setDoc(getDocRef('software', sw.id), sw))
-                    ]);
+                if (!portalErr && Array.isArray(portalRows) && portalRows.length > 0) {
+                    portalRows.forEach(row => {
+                        if (row.id === 'config' && row.content?.secretCode) state.secretCode = row.content.secretCode;
+                        if (row.id === 'subjects' && Array.isArray(row.content) && row.content.length) state.subjects = row.content;
+                        if (row.id === 'labs' && Array.isArray(row.content)) state.labs = row.content;
+                        if (row.id === 'schedules' && Array.isArray(row.content)) state.schedules = row.content;
+                        if (row.id === 'groups' && Array.isArray(row.content) && row.content.length) state.groups = row.content;
+                        if (row.id === 'software' && Array.isArray(row.content) && row.content.length) state.software = row.content;
+                        if (row.id === 'submissions' && Array.isArray(row.content)) state.submissions = row.content;
+                    });
+                    saveLocalState();
+                    renderAll();
                 }
-
-                fsMod.onSnapshot(configRef, (snap) => {
-                    if (snap.exists() && snap.data().secretCode) {
-                        state.secretCode = snap.data().secretCode;
-                        saveLocalState();
-                    }
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('subjects'), (snap) => {
-                    state.subjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalState();
-                    renderHeroYears();
-                    renderSubjects();
-                    renderCalcRows();
-                    if (state.activeSubjectId) renderModalFiles();
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('labs'), (snap) => {
-                    state.labs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalState();
-                    renderLabs();
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('schedules'), (snap) => {
-                    state.schedules = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalState();
-                    renderScheduleTable();
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('groups'), (snap) => {
-                    state.groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalState();
-                    renderGroups();
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('software'), (snap) => {
-                    state.software = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalState();
-                    renderSoftware();
-                }, () => {});
-
-                fsMod.onSnapshot(getCol('submissions'), (snap) => {
-                    state.submissions = snap.docs
-                        .map(d => ({ id: d.id, ...d.data() }))
-                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    saveLocalState();
-                    updateSubmissionsBadge();
-                    renderSubmissionsList();
-                }, () => {});
             } catch (err) {
-                console.error("Firebase init error:", err);
+                console.error("Supabase init error:", err);
             }
         }
 
@@ -1534,7 +1486,7 @@
             state.secretCode = newCode;
             saveLocalState();
             if (cloudApi.ready) {
-                await cloudApi.saveDoc('portal_config', 'main', { secretCode: newCode, seeded: true }, { merge: true });
+                await cloudApi.saveCollection('config', { secretCode: newCode });
             }
             closeModal('changeCodeModal');
             showToast("تم حفظ الكود السري الجديد بنجاح.", "success");
@@ -1826,7 +1778,7 @@
             renderSubjects();
             renderCalcRows();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('subjects', id, data);
+            if (cloudApi.ready) await cloudApi.saveCollection('subjects', state.subjects);
             closeModal('subjectEditorModal');
             showToast("تم حفظ المادة بنجاح", "success");
         }
@@ -1837,7 +1789,7 @@
             renderHeroYears();
             renderSubjects();
             renderCalcRows();
-            if (cloudApi.ready) await cloudApi.removeDoc('subjects', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('subjects', state.subjects);
             showToast("تم حذف المادة بنجاح", "success");
         }
 
@@ -1867,7 +1819,7 @@
             saveLocalState();
             renderModalFiles();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('subjects', sub.id, updatedSub);
+            if (cloudApi.ready) await cloudApi.saveCollection('subjects', state.subjects);
             document.getElementById('addFileForm').reset();
             showToast("تمت إضافة الملف بنجاح", "success");
         }
@@ -1890,7 +1842,7 @@
             saveLocalState();
             renderModalFiles();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('subjects', sub.id, updatedSub);
+            if (cloudApi.ready) await cloudApi.saveCollection('subjects', state.subjects);
             showToast("تم حذف الملف بنجاح", "info");
         }
 
@@ -2080,7 +2032,7 @@
             saveLocalState();
             renderLabs();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('labs', id, data);
+            if (cloudApi.ready) await cloudApi.saveCollection('labs', state.labs);
             closeModal('labEditorModal');
             showToast("تم حفظ فيديو المخبر بنجاح", "success");
         }
@@ -2089,7 +2041,7 @@
             state.labs = state.labs.filter(l => l.id !== id);
             saveLocalState();
             renderLabs();
-            if (cloudApi.ready) await cloudApi.removeDoc('labs', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('labs', state.labs);
             showToast("تم حذف الفيديو بنجاح", "success");
         }
 
@@ -2182,7 +2134,7 @@
             saveLocalState();
             renderScheduleTable();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('schedules', id, data);
+            if (cloudApi.ready) await cloudApi.saveCollection('schedules', state.schedules);
             closeModal('scheduleEditorModal');
             showToast("تم حفظ موعد الدوام بنجاح", "success");
         }
@@ -2191,7 +2143,7 @@
             state.schedules = state.schedules.filter(s => s.id !== id);
             saveLocalState();
             renderScheduleTable();
-            if (cloudApi.ready) await cloudApi.removeDoc('schedules', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('schedules', state.schedules);
             showToast("تم حذف الموعد بنجاح", "success");
         }
 
@@ -2303,7 +2255,7 @@
             saveLocalState();
             renderGroups();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('groups', id, data);
+            if (cloudApi.ready) await cloudApi.saveCollection('groups', state.groups);
             closeModal('groupEditorModal');
             showToast("تم حفظ الكروب بنجاح", "success");
         }
@@ -2312,7 +2264,7 @@
             state.groups = state.groups.filter(g => g.id !== id);
             saveLocalState();
             renderGroups();
-            if (cloudApi.ready) await cloudApi.removeDoc('groups', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('groups', state.groups);
             showToast("تم حذف الكروب بنجاح", "success");
         }
 
@@ -2393,7 +2345,7 @@
             saveLocalState();
             renderSoftware();
 
-            if (cloudApi.ready) await cloudApi.saveDoc('software', id, data);
+            if (cloudApi.ready) await cloudApi.saveCollection('software', state.software);
             closeModal('softwareEditorModal');
             showToast("تم حفظ البرنامج بنجاح", "success");
         }
@@ -2402,13 +2354,13 @@
             state.software = state.software.filter(x => x.id !== id);
             saveLocalState();
             renderSoftware();
-            if (cloudApi.ready) await cloudApi.removeDoc('software', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('software', state.software);
             showToast("تم حذف البرنامج بنجاح", "success");
         }
 
         /**
          * =========================================================================
-         * 12. تسجيل الدخول بحساب غوغل + حاسبة المعدل المربوطة بمواد القسم
+         * 12. تسجيل الدخول / حساب جديد + حاسبة المعدل المربوطة بمواد القسم
          * =========================================================================
          */
         const GRADES_STORAGE_KEY = 'damascus_auto_grades_v1';
@@ -2429,16 +2381,85 @@
             }
         }
 
-        function signInWithGoogle() {
-            if (!cloudApi.ready) {
-                showToast("جاري الاتصال بالسحابة... تأكد من فتح الموقع من الرابط وتشغيل الـ VPN", "warning");
-                return;
-            }
-            cloudApi.signInGoogle();
+        function openStudentAuthModal(mode = 'login') {
+            switchAuthMode(mode);
+            document.getElementById('authEmailInput').value = '';
+            document.getElementById('authPasswordInput').value = '';
+            document.getElementById('authNameInput').value = '';
+            openModal('studentAuthModal');
+            setTimeout(() => document.getElementById('authEmailInput').focus(), 100);
         }
 
-        function signOutFromGoogle() {
-            if (cloudApi.ready) cloudApi.signOutGoogle();
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('authTabLogin');
+            const signupTab = document.getElementById('authTabSignup');
+            const nameWrap = document.getElementById('authNameWrap');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            if (mode === 'signup') {
+                signupTab.className = "py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm transition-all";
+                loginTab.className = "py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 transition-all";
+                nameWrap.classList.remove('hidden');
+                submitBtn.textContent = "إنشاء الحساب والدخول";
+            } else {
+                loginTab.className = "py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white dark:bg-amber-500 text-slate-900 dark:text-white shadow-sm transition-all";
+                signupTab.className = "py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 transition-all";
+                nameWrap.classList.add('hidden');
+                submitBtn.textContent = "تسجيل الدخول";
+            }
+        }
+
+        async function handleStudentAuthSubmit(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                showToast("جاري الاتصال بالسحابة، حاول بعد ثوانٍ...", "warning");
+                return;
+            }
+
+            const email = document.getElementById('authEmailInput').value.trim();
+            const password = document.getElementById('authPasswordInput').value;
+            const fullName = document.getElementById('authNameInput').value.trim();
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "جاري المعالجة...";
+
+            try {
+                if (authMode === 'signup') {
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { full_name: fullName || email.split('@')[0] } }
+                    });
+                    if (error) {
+                        showToast("خطأ بإنشاء الحساب: " + error.message, "warning");
+                    } else if (data?.session) {
+                        closeModal('studentAuthModal');
+                        showToast("تم إنشاء حسابك وتسجيل الدخول بنجاح!", "success");
+                    } else {
+                        closeModal('studentAuthModal');
+                        showToast("تم إنشاء الحساب! يرجى تأكيد بريدك الإلكتروني أو تسجيل الدخول.", "info");
+                    }
+                } else {
+                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        showToast("البريد الإلكتروني أو كلمة المرور غير صحيحة.", "warning");
+                    } else {
+                        closeModal('studentAuthModal');
+                        showToast("تم تسجيل الدخول بنجاح!", "success");
+                    }
+                }
+            } catch (err) {
+                showToast("حدث خطأ بالاتصال، حاول مرة أخرى.", "warning");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+
+        function signOutStudent() {
+            if (cloudApi.ready) cloudApi.signOut();
         }
 
         function updateAuthUI() {
@@ -2476,7 +2497,7 @@
                                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">علاماتك محفوظة تلقائياً على حسابك (${state.user.email}) ولن تُحذف عند التحديث.</div>
                             </div>
                         </div>
-                        <button onclick="signOutFromGoogle()" class="shrink-0 w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                        <button onclick="signOutStudent()" class="shrink-0 w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
                             <i class="fa-solid fa-right-from-bracket"></i>
                             <span>تسجيل خروج</span>
                         </button>
@@ -2484,13 +2505,13 @@
                 }
 
                 if (syncHint) {
-                    syncHint.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-500"></i><span>محفوظ سحابياً على حسابك في غوغل</span>`;
+                    syncHint.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-500"></i><span>محفوظ سحابياً على حسابك (بدون VPN)</span>`;
                 }
             } else {
                 if (navContainer) {
                     navContainer.innerHTML = `
-                        <button id="navGoogleLoginBtn" onclick="signInWithGoogle()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول بحساب غوغل لحفظ علاماتك">
-                            <i class="fa-brands fa-google text-amber-500"></i>
+                        <button id="navGoogleLoginBtn" onclick="openStudentAuthModal()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-200 text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all" title="تسجيل الدخول / حساب جديد لحفظ علاماتك">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-500"></i>
                             <span class="hidden sm:inline">دخول</span>
                         </button>
                     `;
@@ -2500,22 +2521,22 @@
                     banner.innerHTML = `
                         <div class="flex items-center gap-3 text-center sm:text-right">
                             <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                                <i class="fa-brands fa-google text-xl"></i>
+                                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
                             </div>
                             <div>
-                                <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً بحساب غوغل</div>
+                                <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">احفظ علاماتك سحابياً (يعمل بدون VPN)</div>
                                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">سجّل دخولك لمرة واحدة حتى لا تضيع علاماتك عند تحديث الصفحة أو تغيير الجهاز.</div>
                             </div>
                         </div>
-                        <button onclick="signInWithGoogle()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
-                            <i class="fa-brands fa-google"></i>
-                            <span>تسجيل الدخول بحساب غوغل</span>
+                        <button onclick="openStudentAuthModal()" class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-all">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>تسجيل الدخول / حساب جديد</span>
                         </button>
                     `;
                 }
 
                 if (syncHint) {
-                    syncHint.innerHTML = `<i class="fa-solid fa-floppy-disk text-amber-500"></i><span>محفوظ محلياً على جهازك — سجّل دخول غوغل للحفظ السحابي</span>`;
+                    syncHint.innerHTML = `<i class="fa-solid fa-floppy-disk text-amber-500"></i><span>محفوظ محلياً على جهازك — سجّل دخولك للحفظ السحابي بدون VPN</span>`;
                 }
             }
         }
@@ -2813,7 +2834,7 @@
                 updateSubmissionsBadge();
                 renderSubmissionsList();
 
-                if (cloudApi.ready) await cloudApi.saveDoc('submissions', id, submission);
+                if (cloudApi.ready) await cloudApi.saveCollection('submissions', state.submissions);
                 showToast("تم إرسال مشاركتك بنجاح — شكراً لك!", "success");
                 form.reset();
             });
@@ -2863,7 +2884,7 @@
             saveLocalState();
             updateSubmissionsBadge();
             renderSubmissionsList();
-            if (cloudApi.ready) await cloudApi.removeDoc('submissions', id);
+            if (cloudApi.ready) await cloudApi.saveCollection('submissions', state.submissions);
             showToast("تم حذف المشاركة.", "info");
         }
 
@@ -2935,7 +2956,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeVideoPlayerModal();
-                ['subjectModal', 'labEditorModal', 'adminLoginModal', 'changeCodeModal', 'submissionsModal', 'subjectEditorModal', 'scheduleEditorModal', 'groupEditorModal', 'softwareEditorModal', 'confirmDeleteModal'].forEach(closeModal);
+                ['studentAuthModal', 'subjectModal', 'labEditorModal', 'adminLoginModal', 'changeCodeModal', 'submissionsModal', 'subjectEditorModal', 'scheduleEditorModal', 'groupEditorModal', 'softwareEditorModal', 'confirmDeleteModal'].forEach(closeModal);
             }
         });
     </script>
